@@ -18,7 +18,10 @@
     "db:up": "docker compose up -d db",
     "db:down": "docker compose down",
     "db:generate": "pnpm --filter @routinefit/db generate",
-    "db:migrate": "pnpm --filter @routinefit/db migrate"
+    "db:migrate": "pnpm --filter @routinefit/db migrate",
+    "catalog:import": "tsx packages/db/src/cli/import.ts",
+    "catalog:stale": "tsx packages/db/src/cli/stale.ts",
+    "db:seed": "tsx packages/db/src/cli/import.ts data/catalog.seed.csv"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
@@ -27,6 +30,8 @@
     "prettier": "^3.6.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0",
-    "vitest": "^4.0.0"
-  }
+    "vitest": "^4.0.0",
+    "tsx": "^4.20.0"
+  },
+  "type": "module"
 }
