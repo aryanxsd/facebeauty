@@ -1,0 +1,359 @@
+"use client";
+
+import { useActionState, useEffect, useRef, useState } from "react";
+import { useFormStatus } from "react-dom";
+import {
+  CONCERNS,
+  DERM_FLAGS,
+  SKIN_TYPES,
+  type Concern,
+  type DermFlag,
+  type SkinType,
+} from "@routinefit/core";
+import { fill, getCopy } from "@/i18n";
+import { createRoutine, startQuestionnaire, type QuizState } from "@/server/actions";
+
+const BUDGET_PRESETS = [499, 999, 1999, 2999] as const;
+const MIN_BUDGET = 100;
+const MAX_BUDGET = 50000;
+const STEP_COUNT = 6;
+
+const btn =
+  "inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold disabled:opacity-60";
+const primary = `${btn} bg-brand-dark text-white`;
+const secondary = `${btn} border border-brand-dark text-brand-dark`;
+const option =
+  "flex min-h-11 cursor-pointer items-start gap-3 rounded-md border border-black/15 bg-white p-3 has-[:checked]:border-brand-dark has-[:checked]:bg-brand/10";
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  const copy = getCopy();
+  return (
+    <button type="submit" className={primary} disabled={pending}>
+      {pending ? copy.quiz.budget.submitting : copy.quiz.budget.submit}
+    </button>
+  );
+}
+
+export function Questionnaire({ src }: { src: string | null }) {
+  const copy = getCopy();
+  const q = copy.quiz;
+  const [state, formAction] = useActionState<QuizState, FormData>(createRoutine, { error: null });
+
+  const [step, setStep] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [age, setAge] = useState(false);
+  const [skinType, setSkinType] = useState<SkinType | null>(null);
+  const [concerns, setConcerns] = useState<Concern[]>([]);
+  const [sensitive, setSensitive] = useState<"yes" | "no" | null>(null);
+  const [dermFlags, setDermFlags] = useState<DermFlag[]>([]);
+  const [dermNone, setDermNone] = useState(false);
+  const [budget, setBudget] = useState<string>("");
+  const [customBudget, setCustomBudget] = useState("");
+
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    headingRef.current?.focus();
+  }, [step]);
+
+  const budgetValue = budget === "custom" ? customBudget : budget;
+  const budgetNumber = Number(budgetValue);
+  const budgetValid =
+    budgetValue !== "" &&
+    Number.isInteger(budgetNumber) &&
+    budgetNumber >= MIN_BUDGET &&
+    budgetNumber <= MAX_BUDGET;
+
+  function next() {
+    const checks: Record<number, [boolean, string]> = {
+      0: [age, q.age.error],
+      1: [skinType !== null, q.skinType.error],
+      3: [sensitive !== null, q.sensitive.error],
+      4: [dermNone || dermFlags.length > 0, q.derm.error],
+    };
+    const check = checks[step];
+    if (check && !check[0]) {
+      setError(check[1]);
+      return;
+    }
+    setError(null);
+    if (step === 0) void startQuestionnaire(src);
+    setStep((s) => Math.min(s + 1, STEP_COUNT - 1));
+  }
+
+  function back() {
+    setError(null);
+    setStep((s) => Math.max(s - 1, 0));
+  }
+
+  function toggleConcern(c: Concern) {
+    setError(null);
+    setConcerns((cur) => {
+      if (cur.includes(c)) return cur.filter((x) => x !== c);
+      if (cur.length >= 3) {
+        setError(q.concerns.max);
+        return cur;
+      }
+      return [...cur, c];
+    });
+  }
+
+  function toggleDerm(f: DermFlag) {
+    setError(null);
+    setDermNone(false);
+    setDermFlags((cur) => (cur.includes(f) ? cur.filter((x) => x !== f) : [...cur, f]));
+  }
+
+  const headings = [
+    q.age.heading,
+    q.skinType.heading,
+    q.concerns.heading,
+    q.sensitive.heading,
+    q.derm.heading,
+    q.budget.heading,
+  ];
+
+  const errorId = "quiz-error";
+  const shownError = error ?? (state.error ? q.serverError : null);
+
+  return (
+    <form
+      action={formAction}
+      noValidate
+      onSubmit={(e) => {
+        if (!budgetValid) {
+          e.preventDefault();
+          setError(q.budget.error);
+        }
+      }}
+      className="flex flex-col gap-5"
+    >
+      {/* Hidden answers: the server re-validates everything with zod. */}
+      <input type="hidden" name="ageConfirmed" value={age ? "yes" : "no"} />
+      {skinType && <input type="hidden" name="skinType" value={skinType} />}
+      {concerns.map((c) => (
+        <input key={c} type="hidden" name="concerns" value={c} />
+      ))}
+      {sensitive && <input type="hidden" name="sensitive" value={sensitive} />}
+      {dermFlags.map((f) => (
+        <input key={f} type="hidden" name="dermFlags" value={f} />
+      ))}
+      <input type="hidden" name="dermNone" value={dermNone ? "yes" : "no"} />
+      <input type="hidden" name="budgetRupees" value={budgetValue} />
+      {src && <input type="hidden" name="src" value={src} />}
+
+      <p className="text-sm text-muted">
+        {fill(q.progress, { current: step + 1, total: STEP_COUNT })}
+      </p>
+
+      <fieldset className="flex flex-col gap-3" aria-describedby={shownError ? errorId : undefined}>
+        <legend className="mb-2">
+          <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold outline-none">
+            {headings[step]}
+          </h2>
+        </legend>
+
+        {step === 0 && (
+          <>
+            <p>{q.age.body}</p>
+            <label className={option}>
+              <input
+                type="checkbox"
+                className="mt-1 size-5"
+                checked={age}
+                onChange={(e) => {
+                  setAge(e.target.checked);
+                  setError(null);
+                }}
+              />
+              <span>{q.age.checkbox}</span>
+            </label>
+          </>
+        )}
+
+        {step === 1 && (
+          <>
+            <p className="text-muted">{q.skinType.help}</p>
+            {SKIN_TYPES.map((t) => (
+              <label key={t} className={option}>
+                <input
+                  type="radio"
+                  name="skinTypeChoice"
+                  className="mt-1 size-5"
+                  checked={skinType === t}
+                  onChange={() => {
+                    setSkinType(t);
+                    setError(null);
+                  }}
+                />
+                <span>
+                  <span className="block font-medium">{q.skinType.options[t].label}</span>
+                  <span className="block text-sm text-muted">{q.skinType.options[t].hint}</span>
+                </span>
+              </label>
+            ))}
+          </>
+        )}
+
+        {step === 2 && (
+          <>
+            <p className="text-muted">{q.concerns.help}</p>
+            {CONCERNS.map((c) => {
+              const rank = concerns.indexOf(c);
+              return (
+                <label key={c} className={option}>
+                  <input
+                    type="checkbox"
+                    className="mt-1 size-5"
+                    checked={rank >= 0}
+                    onChange={() => toggleConcern(c)}
+                  />
+                  <span className="flex-1">{copy.labels.concern[c]}</span>
+                  {rank >= 0 && (
+                    <span className="rounded-full bg-brand-dark px-2 text-sm font-semibold text-white">
+                      {fill(q.concerns.rank, { n: rank + 1 })}
+                    </span>
+                  )}
+                </label>
+              );
+            })}
+          </>
+        )}
+
+        {step === 3 && (
+          <>
+            <p className="text-muted">{q.sensitive.help}</p>
+            {(["yes", "no"] as const).map((v) => (
+              <label key={v} className={option}>
+                <input
+                  type="radio"
+                  name="sensitiveChoice"
+                  className="mt-1 size-5"
+                  checked={sensitive === v}
+                  onChange={() => {
+                    setSensitive(v);
+                    setError(null);
+                  }}
+                />
+                <span>{v === "yes" ? q.sensitive.yes : q.sensitive.no}</span>
+              </label>
+            ))}
+          </>
+        )}
+
+        {step === 4 && (
+          <>
+            <p className="text-muted">{q.derm.help}</p>
+            {DERM_FLAGS.map((f) => (
+              <label key={f} className={option}>
+                <input
+                  type="checkbox"
+                  className="mt-1 size-5"
+                  checked={dermFlags.includes(f)}
+                  onChange={() => toggleDerm(f)}
+                />
+                <span>{q.derm.options[f]}</span>
+              </label>
+            ))}
+            <label className={option}>
+              <input
+                type="checkbox"
+                className="mt-1 size-5"
+                checked={dermNone}
+                onChange={(e) => {
+                  setDermNone(e.target.checked);
+                  if (e.target.checked) setDermFlags([]);
+                  setError(null);
+                }}
+              />
+              <span>{q.derm.none}</span>
+            </label>
+          </>
+        )}
+
+        {step === 5 && (
+          <>
+            <p className="text-muted">{q.budget.help}</p>
+            {BUDGET_PRESETS.map((b) => (
+              <label key={b} className={option}>
+                <input
+                  type="radio"
+                  name="budgetChoice"
+                  className="mt-1 size-5"
+                  checked={budget === String(b)}
+                  onChange={() => {
+                    setBudget(String(b));
+                    setError(null);
+                  }}
+                />
+                <span>₹{b.toLocaleString("en-IN")}</span>
+              </label>
+            ))}
+            <label className={option}>
+              <input
+                type="radio"
+                name="budgetChoice"
+                className="mt-1 size-5"
+                checked={budget === "custom"}
+                onChange={() => {
+                  setBudget("custom");
+                  setError(null);
+                }}
+              />
+              <span>{q.budget.custom}</span>
+            </label>
+            {budget === "custom" && (
+              <div className="flex flex-col gap-1">
+                <label htmlFor="custom-budget" className="font-medium">
+                  {q.budget.custom}
+                </label>
+                <input
+                  id="custom-budget"
+                  type="number"
+                  inputMode="numeric"
+                  min={MIN_BUDGET}
+                  max={MAX_BUDGET}
+                  step={1}
+                  value={customBudget}
+                  onChange={(e) => {
+                    setCustomBudget(e.target.value);
+                    setError(null);
+                  }}
+                  aria-describedby="custom-budget-help"
+                  className="min-h-11 rounded-md border border-black/30 bg-white px-3"
+                />
+                <p id="custom-budget-help" className="text-sm text-muted">
+                  {q.budget.customHelp}
+                </p>
+              </div>
+            )}
+          </>
+        )}
+      </fieldset>
+
+      <p id={errorId} role="alert" className="min-h-6 font-medium text-red-800">
+        {shownError}
+      </p>
+
+      <div className="flex gap-3">
+        {step > 0 && (
+          <button type="button" className={secondary} onClick={back}>
+            {copy.common.back}
+          </button>
+        )}
+        {step < STEP_COUNT - 1 ? (
+          <button type="button" className={primary} onClick={next}>
+            {copy.common.continue}
+          </button>
+        ) : (
+          <SubmitButton />
+        )}
+      </div>
+    </form>
+  );
+}
