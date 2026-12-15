@@ -45,6 +45,9 @@ pnpm install            # install (see Windows note below)
 pnpm db:up              # local Postgres in Docker on localhost:5442
 pnpm db:generate        # drizzle-kit: generate SQL migration from packages/db/src/schema.ts
 pnpm db:migrate         # apply migrations (local only)
+pnpm db:seed            # import data/catalog.seed.csv
+pnpm catalog:import <f> # validate + upsert a catalog CSV (see data/README.md)
+pnpm catalog:stale      # offers older than STALE_OFFER_DAYS
 pnpm dev                # Next.js dev server on :3000
 pnpm lint               # ESLint (0 warnings allowed)
 pnpm typecheck          # tsc in every package
