@@ -1,0 +1,21 @@
+name: routinefit
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: routinefit
+      POSTGRES_PASSWORD: routinefit_local
+      POSTGRES_DB: routinefit
+    ports:
+      - "5442:5432"
+    volumes:
+      - routinefit_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U routinefit"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  routinefit_pg:

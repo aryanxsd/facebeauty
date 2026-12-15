@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+/* Placeholder palette. Replaced with the draft-site palette in phase 1 if docs/reference/draft-site.html is provided. */
+@theme {
+  --color-ink: #1f2a2e;
+  --color-paper: #fbf8f4;
+  --color-brand: #2f6f5e;
+  --color-brand-dark: #1f4d41;
+  --color-muted: #55636a;
+}
+
+html {
+  color: var(--color-ink);
+  background: var(--color-paper);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand-dark);
+  outline-offset: 2px;
+}
