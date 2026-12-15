@@ -16,6 +16,23 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: routinefit
+          POSTGRES_PASSWORD: routinefit_local
+          POSTGRES_DB: routinefit
+        ports:
+          - 5442:5432
+        options: >-
+          --health-cmd "pg_isready -U routinefit"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      # Throwaway database created and seeded by apps/web/e2e/global-setup.ts.
+      E2E_DATABASE_URL: postgres://routinefit:routinefit_local@localhost:5442/routinefit_e2e
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

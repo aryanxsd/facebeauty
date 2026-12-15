@@ -1,9 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3210;
+export const E2E_DATABASE_URL =
+  process.env.E2E_DATABASE_URL ??
+  "postgres://routinefit:routinefit_local@localhost:5442/routinefit_e2e";
 
 export default defineConfig({
   testDir: "./e2e",
+  globalSetup: "./e2e/global-setup.ts",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
@@ -17,10 +21,15 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 5"] } },
   ],
   webServer: {
-    // Requires `pnpm build` first.
+    // Requires `pnpm build` first. Runs against the throwaway e2e database, never the dev one.
     command: `pnpm exec next start -p ${PORT}`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     timeout: 60_000,
+    env: {
+      DATABASE_URL: E2E_DATABASE_URL,
+      STATS_PASSWORD: "e2e-only-password-not-secret",
+      STALE_OFFER_DAYS: "14",
+    },
   },
 });
