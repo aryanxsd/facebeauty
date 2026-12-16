@@ -41,7 +41,7 @@ export const DEFAULT_HINT_CONFIG: HintConfig = {
 };
 
 /**
- * Switches hints off per band without a code change, e.g. from NEXT_PUBLIC_SKIN_HINTS_OFF:
+ * Switches hints off per band without a code change, e.g. from the server env SKIN_HINTS_OFF:
  *   "dark_circles:brown,dark;spots_redness:*"
  * Unknown hint ids or bands are ignored (and reported) rather than crashing the photo step.
  */
@@ -73,4 +73,21 @@ export function applyHintOverrides(
     };
   }
   return { config: next, ignored };
+}
+
+/** Every hint off. The default until the fairness eval (docs/EVAL.md) shows a hint works for a band. */
+export const ALL_HINTS_OFF = HINT_IDS.map((id) => `${id}:*`).join(";");
+
+/**
+ * Reads the SKIN_HINTS_OFF setting. Not set → all hints off (safe default).
+ * "none" → nothing switched off. Anything else → that spec.
+ */
+export function resolveHintSpec(envValue: string | undefined): string {
+  if (envValue === undefined) return ALL_HINTS_OFF;
+  return envValue.trim().toLowerCase() === "none" ? "" : envValue;
+}
+
+/** True if at least one hint is on for at least one band. If not, the photo step isn't offered. */
+export function anyHintEnabled(config: HintConfig): boolean {
+  return HINT_IDS.some((id) => config[id].enabledBands.length > 0);
 }

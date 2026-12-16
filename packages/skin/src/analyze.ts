@@ -50,7 +50,14 @@ export interface Hint {
 }
 
 export type Analysis =
-  { ok: false; issues: QualityIssue[] } | { ok: true; measures: Measures; hints: Hint[] };
+  | { ok: false; issues: QualityIssue[] }
+  | {
+      ok: true;
+      measures: Measures;
+      hints: Hint[];
+      /** False when every hint is switched off for this photo's band (so "no hints" means nothing). */
+      hintsEnabled: boolean;
+    };
 
 interface FaceStats {
   geo: FaceGeometry;
@@ -176,7 +183,10 @@ export function analyzeFace(
   const { issues, stats: s } = checkQuality(img, faces);
   if (issues.length > 0 || !s) return { ok: false, issues: issues.length ? issues : ["no_face"] };
   const measures = measure(img, s);
-  return { ok: true, measures, hints: deriveHints(measures, config) };
+  const band = measures.band;
+  const hintsEnabled =
+    band !== null && Object.values(config).some((rule) => rule.enabledBands.includes(band));
+  return { ok: true, measures, hints: deriveHints(measures, config), hintsEnabled };
 }
 
 export type HintAnswer = "yes" | "no" | "not_sure";

@@ -7,7 +7,13 @@ import {
   type Measures,
 } from "./analyze";
 import { depthBand, ita, srgbToLab } from "./color";
-import { DEFAULT_HINT_CONFIG, applyHintOverrides } from "./config";
+import {
+  ALL_HINTS_OFF,
+  DEFAULT_HINT_CONFIG,
+  anyHintEnabled,
+  applyHintOverrides,
+  resolveHintSpec,
+} from "./config";
 import { faceGeometry } from "./geometry";
 import { SIZE, TONES, landmarks, paint, solidImage, type RGB } from "./test-face";
 
@@ -206,5 +212,32 @@ describe("concernsFromAnswers", () => {
       concernsFromAnswers(hints, { dark_circles: "yes", spots_redness: "not_sure", shine: "yes" }),
     ).toEqual(["dark_circles"]);
     expect(concernsFromAnswers(hints, { spots_redness: "no" })).toEqual([]);
+  });
+});
+
+describe("hints are off by default", () => {
+  it("an unset SKIN_HINTS_OFF switches every hint off for every band", () => {
+    const { config } = applyHintOverrides(DEFAULT_HINT_CONFIG, resolveHintSpec(undefined));
+    expect(anyHintEnabled(config)).toBe(false);
+    expect(resolveHintSpec(undefined)).toBe(ALL_HINTS_OFF);
+  });
+
+  it("'none' turns nothing off; a spec turns off only what it names", () => {
+    expect(
+      anyHintEnabled(applyHintOverrides(DEFAULT_HINT_CONFIG, resolveHintSpec("none")).config),
+    ).toBe(true);
+    const partial = applyHintOverrides(
+      DEFAULT_HINT_CONFIG,
+      resolveHintSpec("dark_circles:*;spots_redness:*"),
+    ).config;
+    expect(anyHintEnabled(partial)).toBe(true);
+    expect(partial.shine.enabledBands).toHaveLength(6);
+  });
+
+  it("with every hint off, a clean photo reports hintsEnabled=false and no hints", () => {
+    const { config } = applyHintOverrides(DEFAULT_HINT_CONFIG, ALL_HINTS_OFF);
+    const r = analyzeFace(solidImage(TONES.medium), [landmarks()], config);
+    expect(r.ok && r.hintsEnabled).toBe(false);
+    expect(r.ok && r.hints).toEqual([]);
   });
 });
