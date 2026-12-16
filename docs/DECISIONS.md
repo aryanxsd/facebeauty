@@ -128,6 +128,18 @@ when real prices go stale; this happens only in the e2e database, which must be 
   JavaScript (~140 KB gzipped, under the 200 KB budget). **Not confirmed ≥ 90**; re-measure on the
   deployed site with PageSpeed Insights (pre-launch checklist).
 
+## 2026-12-16 · Product images and exact links
+
+- Products can have a photo (`image`, `image_credit` CSV columns), served from our own
+  `/products/` folder so the CSP stays `img-src 'self'` and no third party sees visitors. Remote
+  image URLs are rejected. An image needs a credit, and import fails if the file is missing.
+- No photos are included yet: we only use images we have the right to use (own photos, brand
+  permission, or affiliate-programme terms). Never copied from store pages. Cards show a neutral tile
+  until then.
+- Exact product-page URLs for 6 of 7 products were found with a web search on 16 Dec 2026 (no store
+  pages fetched by code). Each is marked "verify" in the CSV notes; the Cetaphil cleanser still points
+  to the store home page.
+
 ## 2026-12-16 · Hosting: not Vercel Hobby
 
 Vercel Hobby is non-commercial; this site earns affiliate commission. Plan for Netlify (native

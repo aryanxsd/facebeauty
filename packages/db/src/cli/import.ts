@@ -1,5 +1,7 @@
 // pnpm catalog:import <file.csv>
-import { resolve } from "node:path";
+import { existsSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createDb } from "../client";
 import { ManualCsvSource } from "../catalog/manual-csv";
 import { upsertOfferInputs } from "../catalog/repository";
@@ -15,6 +17,16 @@ async function main() {
   }
   const path = resolve(process.env.INIT_CWD ?? process.cwd(), file);
   const inputs = await runSource(new ManualCsvSource(path));
+  // Images are served from apps/web/public; refuse a catalog that points at a missing file.
+  const publicDir = fileURLToPath(new URL("../../../../apps/web/public", import.meta.url));
+  const missing = inputs
+    .map((i) => i.product.imagePath)
+    .filter((p): p is string => p !== null && !existsSync(join(publicDir, p)));
+  if (missing.length) {
+    throw new Error(
+      `Image file(s) not found in apps/web/public: ${[...new Set(missing)].join(", ")}`,
+    );
+  }
   const { db, close } = createDb();
   try {
     const summary = await upsertOfferInputs(db, inputs);

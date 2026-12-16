@@ -15,6 +15,9 @@ export interface CatalogProduct {
   fragranceFree: boolean;
   spf: number | null;
   isPrescription: boolean;
+  /** Path under the site's /products/ folder, or null for a placeholder. */
+  imagePath?: string | null;
+  imageCredit?: string | null;
 }
 
 /** One store's price for one product. */

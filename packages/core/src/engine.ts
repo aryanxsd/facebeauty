@@ -53,6 +53,9 @@ export interface RoutinePick {
   isAffiliate: boolean;
   /** ISO date-time the price was checked. */
   checkedAt: string;
+  /** Optional product photo (older saved routines don't have it). */
+  imagePath?: string | null;
+  imageCredit?: string | null;
   reasons: Reason[];
 }
 
@@ -212,6 +215,8 @@ function toPick(c: Candidate): RoutinePick {
     url: offer.affiliateUrl ?? offer.url,
     isAffiliate: offer.affiliateUrl !== null,
     checkedAt: offer.checkedAt.toISOString(),
+    imagePath: offer.product.imagePath ?? null,
+    imageCredit: offer.product.imageCredit ?? null,
     reasons: c.reasons,
   };
 }

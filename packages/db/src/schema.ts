@@ -88,6 +88,11 @@ export const products = pgTable(
     spf: integer("spf"),
     // Hard rule 4: products with is_prescription = true are never shown.
     isPrescription: boolean("is_prescription").notNull().default(false),
+    // Product photo served from our own /products/ folder. Only images we have the right to use
+    // (our own photos, brand-supplied with permission, or affiliate-programme images under its terms).
+    imagePath: text("image_path"),
+    /** Where the image came from / who allowed it. Required when imagePath is set. */
+    imageCredit: text("image_credit"),
     notes: text("notes"),
   },
   (t) => [

@@ -88,6 +88,24 @@ export const offerRowSchema = z
     checked_at: checkedAt,
     checked_by: z.string().min(1),
     notes: z.string(),
+    // Optional columns: older CSVs without them still import.
+    image: z
+      .string()
+      .optional()
+      .transform((s) => (s?.trim() ? s.trim() : null))
+      .pipe(
+        z
+          .string()
+          .regex(
+            /^\/products\/[a-z0-9][a-z0-9-]*\.(webp|jpg|jpeg|png)$/,
+            "image must be a file in apps/web/public/products, e.g. /products/cetaphil-cleanser.webp",
+          )
+          .nullable(),
+      ),
+    image_credit: z
+      .string()
+      .optional()
+      .transform((s) => (s?.trim() ? s.trim() : null)),
   })
   .superRefine((r, ctx) => {
     if (r.mrp_inr !== null && r.mrp_inr < r.price_inr) {
@@ -99,6 +117,13 @@ export const offerRowSchema = z
     }
     if (r.step === "sunscreen" && r.spf === null) {
       ctx.addIssue({ code: "custom", message: "sunscreen needs an spf", path: ["spf"] });
+    }
+    if (r.image !== null && r.image_credit === null) {
+      ctx.addIssue({
+        code: "custom",
+        message: "image_credit is required with an image (who took it or allowed its use)",
+        path: ["image_credit"],
+      });
     }
     if (r.skin_types.length === 0) {
       ctx.addIssue({ code: "custom", message: "at least one skin type", path: ["skin_types"] });
@@ -124,6 +149,8 @@ export interface OfferInput {
     spf: number | null;
     isPrescription: boolean;
     notes: string | null;
+    imagePath: string | null;
+    imageCredit: string | null;
   };
   offer: {
     pricePaise: number;
@@ -154,6 +181,8 @@ export function rowToOfferInput(r: OfferRow, source: string): OfferInput {
       spf: r.spf,
       isPrescription: r.is_prescription,
       notes: r.notes || null,
+      imagePath: r.image,
+      imageCredit: r.image_credit,
     },
     offer: {
       pricePaise: r.price_inr,
@@ -200,6 +229,8 @@ export function offerInputsToCatalog(inputs: readonly OfferInput[]): CatalogOffe
         fragranceFree: inp.product.fragranceFree,
         spf: inp.product.spf,
         isPrescription: inp.product.isPrescription,
+        imagePath: inp.product.imagePath,
+        imageCredit: inp.product.imageCredit,
       },
     };
   });

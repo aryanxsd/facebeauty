@@ -62,6 +62,8 @@ export async function upsertOfferInputs(
         spf: p.spf,
         isPrescription: p.isPrescription,
         notes: p.notes,
+        imagePath: p.imagePath,
+        imageCredit: p.imageCredit,
       };
       const [prod] = await tx
         .insert(products)
@@ -113,6 +115,8 @@ const offerSelection = {
   fragranceFree: products.fragranceFree,
   spf: products.spf,
   isPrescription: products.isPrescription,
+  imagePath: products.imagePath,
+  imageCredit: products.imageCredit,
   brand: brands.name,
 };
 
@@ -154,6 +158,8 @@ export async function loadCatalogOffers(db: Db): Promise<CatalogOffer[]> {
       fragranceFree: r.fragranceFree,
       spf: r.spf,
       isPrescription: r.isPrescription,
+      imagePath: r.imagePath,
+      imageCredit: r.imageCredit,
     },
   }));
 }

@@ -8,7 +8,8 @@ import { FeedSourceStub } from "./feed-source.stub";
 import { TermsNotCheckedError, runSource } from "./source";
 
 const SEED = readFileSync(new URL("../../../../data/catalog.seed.csv", import.meta.url), "utf8");
-const HEADER = SEED.split(/\r?\n/)[0] ?? "";
+// Header without the optional image columns: also proves older CSVs still import.
+const HEADER = (SEED.split(/\r?\n/)[0] ?? "").replace(",image,image_credit", "");
 
 describe("parseCsv", () => {
   it("handles quotes, escaped quotes, commas and CRLF", () => {
@@ -54,6 +55,34 @@ describe("parseOfferCsv", () => {
       expect(msg).toMatch(/line 4: step/);
       expect(msg).toMatch(/line 5: mrp_inr/);
     }
+  });
+});
+
+describe("product images", () => {
+  const HEAD = `${HEADER},image,image_credit`;
+  const row = (image: string, credit: string) =>
+    `S,s.in,B,P,cleanser,50,ml,oily,,,,false,,false,100,,https://s.in/p,,true,2026-12-13,me,,${image},${credit}`;
+
+  it("accepts a local /products image with a credit", () => {
+    const [i] = parseOfferCsv(`${HEAD}\n${row("/products/b-p-50.webp", "Own photo")}`);
+    expect(i?.product.imagePath).toBe("/products/b-p-50.webp");
+    expect(i?.product.imageCredit).toBe("Own photo");
+  });
+
+  it("treats a blank image as no image, and old CSVs without the columns still work", () => {
+    expect(parseOfferCsv(`${HEAD}\n${row("", "")}`)[0]?.product.imagePath).toBeNull();
+    expect(
+      parseOfferCsv(SEED).every(
+        (i) => i.product.imagePath === null || i.product.imagePath.startsWith("/products/"),
+      ),
+    ).toBe(true);
+  });
+
+  it("rejects remote image URLs and images without a credit", () => {
+    expect(() =>
+      parseOfferCsv(`${HEAD}\n${row("https://m.media-amazon.com/x.jpg", "Amazon")}`),
+    ).toThrow(/image/);
+    expect(() => parseOfferCsv(`${HEAD}\n${row("/products/x.webp", "")}`)).toThrow(/image_credit/);
   });
 });
 

@@ -26,6 +26,8 @@ Every row carries the date its price was checked.
 | url, affiliate_url                        | https://…                          | https only; affiliate_url may be blank                                            |
 | checked_at                                | 2026-12-13                         | date read as midnight India time, or full ISO                                     |
 | checked_by                                | owner                              | who checked the price                                                             |
+| image (optional)                          | /products/cetaphil-gsc-118.webp    | file in `apps/web/public/products/`; import fails if missing                      |
+| image_credit                              | Own photo, 20 Dec 2026             | required with an image: who took it, or who allowed its use                       |
 
 ## Commands
 
@@ -34,3 +36,16 @@ pnpm catalog:import data/catalog.seed.csv   # validate + upsert (a bad file impo
 pnpm catalog:stale                          # offers past STALE_OFFER_DAYS
 pnpm db:seed                                # same as importing catalog.seed.csv
 ```
+
+## Product photos
+
+Only use photos you have the right to use:
+
+1. **Your own photos** of the products (simplest: you'll handle the products to check tags anyway).
+2. **Brand-supplied images** with written permission (ask the brand's PR or marketing contact).
+3. **Affiliate-programme images**, only as that programme's terms allow (for example, images returned
+   by an official product API once approved).
+
+Don't copy images from Amazon, Flipkart or other store pages: that breaks their terms and the brand's
+copyright. Save images as square WebP (about 400×400, under 40 KB) in `apps/web/public/products/`.
+Without an image, the site shows a neutral tile with the brand's initial.

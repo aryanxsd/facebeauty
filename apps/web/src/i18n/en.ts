@@ -315,6 +315,10 @@ export const en = {
     mrp: "MRP {mrp}",
     checked: "Price checked {date}",
     buyAt: "View at {store}",
+    atStore: "at {store}",
+    opensNewTab: "(opens the store's page in a new tab)",
+    imageAlt: "{brand} {product}",
+    photoCredit: "Photo: {credit}",
     affiliateNote: "(affiliate link)",
     affiliateDisclosure:
       "Some links are affiliate links. If you buy through them we may earn a small commission at no extra cost to you. It does not change which products we pick.",

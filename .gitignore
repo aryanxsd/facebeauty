@@ -19,3 +19,6 @@ apps/web/public/mediapipe/wasm/
 
 # consented face photos for local e2e only — never commit
 apps/web/e2e/fixtures/face.*
+
+# local preview config
+.claude/launch.json
