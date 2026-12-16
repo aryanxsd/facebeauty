@@ -77,7 +77,66 @@ The budget engine and catalog are the core; the photo is a helper, never the aut
   will correctly show "no fresh offers" until prices are rechecked.
 - **Money** is integer paise everywhere; display formatting is the only place rupees appear.
 
-## 5. Pre-launch checklist (filled in Phase 3)
+## 5. Pre-launch checklist (things Priyanshu must do by hand)
 
-To be written in Phase 3: recheck all prices, sign up to affiliate programs, real company/contact
-details, lawyer review of privacy and disclaimer, choose and approve host, rotate stats password.
+Nothing here can be done by the code. Tick each before going public.
+
+### Catalog and prices
+
+- [ ] Recheck every price in `data/catalog.seed.csv` on the store page and update `checked_at`.
+      Prices dated 13 Dec 2026 are hidden from 28 Dec 2026 (14-day stale limit). Run `pnpm catalog:stale`.
+- [ ] Replace store home-page URLs with the exact product page URLs.
+- [ ] Verify every product tag (skin types, concerns, fragrance-free, unsuitable for sensitive,
+      key ingredients) against the pack. All rows say "TODO verify".
+- [ ] Confirm the three sample-routine profiles (or send the draft site) — docs/DECISIONS.md.
+- [ ] Set a routine for rechecking prices at least every 14 days.
+
+### Affiliate programs
+
+- [ ] Sign up to the affiliate programs you want (some need prior sales before API access). Read each
+      program's terms and note them in `stores.terms_note`.
+- [ ] Add `affiliate_url` per offer once approved, re-import, and check `/go` redirects.
+- [ ] Download the first affiliate report and test `pnpm conversions:import`.
+
+### Company, legal and privacy
+
+- [ ] Fill every placeholder on /privacy: [COMPANY NAME], [CONTACT EMAIL], [GRIEVANCE OFFICER NAME],
+      [RETENTION PERIOD], [NUMBER] days, [DATE]. (Which company runs this: Valaxia LLP or another
+      entity? Confirm.)
+- [ ] Lawyer review of /privacy, /disclaimer, the lead consent wording and docs/PRIVACY.md
+      (DPDP Act 2023). Then remove the "Draft" notice from both pages.
+- [ ] Bump `leads.consentVersion` in en.ts whenever the consent wording changes.
+- [ ] Decide how leads get their routine (send by hand, or an email/WhatsApp provider). Update the
+      privacy page if a provider is used. The site currently promises to send it "soon".
+- [ ] Write down a process for deletion requests (`pnpm leads:delete`) and who handles them.
+
+### Photo helper
+
+- [ ] Hints are OFF by default (`SKIN_HINTS_OFF` unset), and the photo step is hidden. Only turn
+      hints on after the fairness eval passes (docs/EVAL.md) — collect consented photos across Monk
+      bands 1–10 first.
+- [ ] Before any eval: confirm the face landmarker model licence (model card) and check landmark
+      regions on a few consented photos.
+
+### Hosting and operations
+
+- [ ] Choose a host (Netlify or Cloudflare; not Vercel Hobby — commercial use) and a database
+      (Neon or Supabase free tier). Ask Claude to prepare the config; approve before anything is created.
+- [ ] Set production env: `DATABASE_URL`, `STATS_PASSWORD` (new, long, random — never the example),
+      `NEXT_PUBLIC_SITE_URL`, targets. Leave `SKIN_HINTS_OFF` unset.
+- [ ] Run migrations on the hosted DB deliberately (`ALLOW_REMOTE_MIGRATE=yes pnpm db:migrate`), then
+      import the rechecked catalog.
+- [ ] Check the host's access-log retention (IP addresses) and note it in docs/PRIVACY.md.
+- [ ] Confirm the host sets a trusted client-IP header (cf-connecting-ip on Cloudflare,
+      x-nf-client-connection-ip on Netlify); otherwise all visitors share one rate-limit bucket.
+- [ ] Rate limits are per server instance; on serverless hosts they are looser. Consider a shared
+      store (e.g. the DB) if abuse appears.
+- [ ] Push the repo to GitHub and confirm CI is green.
+- [ ] Run Lighthouse (mobile) on the deployed home page; target performance ≥ 90.
+- [ ] Brand name: "RoutineFit" is a working name — check trademarks/domains before buying.
+
+### Test plan (2 weeks)
+
+- [ ] Create `?src=` codes for each channel you post to, and log which code went where.
+- [ ] Targets are in env (`TARGET_SIGNUPS`, `TARGET_CLICK_RATE`, `TARGET_PURCHASES`) and are
+      assumptions, not facts. Check /internal/stats daily.

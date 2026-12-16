@@ -42,7 +42,18 @@ function SubmitButton() {
   );
 }
 
-export function Questionnaire({ src, hintsOff }: { src: string | null; hintsOff: string | null }) {
+export function Questionnaire({
+  src,
+  hintsOff,
+  photoEnabled,
+}: {
+  src: string | null;
+  hintsOff: string;
+  photoEnabled: boolean;
+}) {
+  // When the photo step is switched off it is simply jumped over.
+  const shownSteps = photoEnabled ? STEP_COUNT : STEP_COUNT - 1;
+  const shownIndex = (s: number) => (photoEnabled || s < PHOTO_STEP ? s : s - 1);
   const copy = getCopy();
   const q = copy.quiz;
   const [state, formAction] = useActionState<QuizState, FormData>(createRoutine, { error: null });
@@ -108,12 +119,18 @@ export function Questionnaire({ src, hintsOff }: { src: string | null; hintsOff:
     }
     setError(null);
     if (step === 0) void startQuestionnaire(src);
-    setStep((s) => Math.min(s + 1, STEP_COUNT - 1));
+    setStep((s) => {
+      const n = Math.min(s + 1, STEP_COUNT - 1);
+      return n === PHOTO_STEP && !photoEnabled ? n + 1 : n;
+    });
   }
 
   function back() {
     setError(null);
-    setStep((s) => Math.max(s - 1, 0));
+    setStep((s) => {
+      const n = Math.max(s - 1, 0);
+      return n === PHOTO_STEP && !photoEnabled ? n - 1 : n;
+    });
   }
 
   function toggleConcern(c: Concern) {
@@ -145,7 +162,8 @@ export function Questionnaire({ src, hintsOff }: { src: string | null; hintsOff:
   ];
 
   const errorId = "quiz-error";
-  const shownError = error ?? (state.error ? q.serverError : null);
+  const shownError =
+    error ?? (state.error === "rate" ? copy.errors.tooMany : state.error ? q.serverError : null);
 
   return (
     <form
@@ -175,7 +193,7 @@ export function Questionnaire({ src, hintsOff }: { src: string | null; hintsOff:
       {src && <input type="hidden" name="src" value={src} />}
 
       <p className="text-sm text-muted">
-        {fill(q.progress, { current: step + 1, total: STEP_COUNT })}
+        {fill(q.progress, { current: shownIndex(step) + 1, total: shownSteps })}
       </p>
 
       <fieldset className="flex flex-col gap-3" aria-describedby={shownError ? errorId : undefined}>

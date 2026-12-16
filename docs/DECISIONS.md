@@ -104,6 +104,30 @@ when real prices go stale; this happens only in the e2e database, which must be 
 - **Content-Security-Policy (phase 3)** must allow `'wasm-unsafe-eval'` for MediaPipe and keep
   `connect-src 'self'`.
 
+## 2026-12-16 · Launch readiness (phase 3)
+
+- **Photo hints off by default.** `SKIN_HINTS_OFF` unset = every hint off (Priyanshu's call, 16 Dec).
+  With every hint off, the photo step is hidden entirely so no face is processed for nothing. Set
+  `SKIN_HINTS_OFF=none` (or a per-band spec from the eval) to turn hints on.
+- **Leads.** Stored only with an explicit consent tick; the consent wording has a version
+  (`leads.consentVersion`) saved with each lead. Contacts are normalised (lowercase email,
+  `+91XXXXXXXXXX`) so `pnpm leads:delete` finds every copy however it is typed. Nothing is sent
+  yet: how routines reach people (by hand or a provider) is a pre-launch decision.
+- **Stats page.** `/internal/stats`, password from `STATS_PASSWORD`, HMAC-signed 12-hour cookie
+  scoped to `/internal`, constant-time password check, login rate-limited. Click rate = product
+  clicks / routines shown. Purchases are by report date and are not split by source (affiliate reports
+  don't carry our src codes).
+- **Rate limiting** is in-memory per server instance (fixed window). Prefers host-set client-IP
+  headers (Cloudflare, Netlify). Looser on multi-instance hosts; revisit with a shared store if needed.
+- **CSP** keeps `connect-src 'self'` (nothing can be sent elsewhere) and allows `'wasm-unsafe-eval'`
+  for MediaPipe. It uses `script-src 'unsafe-inline'` because Next.js inlines hydration scripts; a
+  nonce-based CSP is a later improvement. No CSP violations during the photo flow (e2e-checked).
+- **Lighthouse (home, mobile, local production build):** accessibility 100, best practices 100,
+  SEO 100. Performance varied 79–92 across three runs (median 83): Total Blocking Time swings
+  300–830 ms from React hydration under 4× CPU throttling on a busy laptop. Home ships only framework
+  JavaScript (~140 KB gzipped, under the 200 KB budget). **Not confirmed ≥ 90**; re-measure on the
+  deployed site with PageSpeed Insights (pre-launch checklist).
+
 ## 2026-12-16 · Hosting: not Vercel Hobby
 
 Vercel Hobby is non-commercial; this site earns affiliate commission. Plan for Netlify (native

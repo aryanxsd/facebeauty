@@ -36,7 +36,7 @@ export interface PhotoOutcome {
 }
 
 interface Props {
-  hintsOff: string | null;
+  hintsOff: string;
   onDone: (outcome: PhotoOutcome) => void;
   onSkip: () => void;
 }
@@ -51,7 +51,7 @@ async function analyseSource(
   source: CanvasImageSource,
   width: number,
   height: number,
-  hintsOff: string | null,
+  hintsOff: string,
 ): Promise<Analysis> {
   const scale = Math.min(1, MAX_SIDE / Math.max(width, height));
   const canvas = document.createElement("canvas");
@@ -65,7 +65,7 @@ async function analyseSource(
     const detector = await loadFaceLandmarker();
     const faces = detector.detect(canvas).faceLandmarks;
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const { config } = applyHintOverrides(DEFAULT_HINT_CONFIG, hintsOff ?? undefined);
+    const { config } = applyHintOverrides(DEFAULT_HINT_CONFIG, hintsOff);
     return analyzeFace(pixels, faces, config);
   } finally {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -284,7 +284,8 @@ export function PhotoStep({ hintsOff, onDone, onSkip }: Props) {
               {fill(p.tone, { band: p.bands[phase.analysis.measures.band] })}
             </p>
           )}
-          {phase.analysis.hints.length === 0 && <p>{p.noHints}</p>}
+          {!phase.analysis.hintsEnabled && <p>{p.hintsOffForPhoto}</p>}
+          {phase.analysis.hintsEnabled && phase.analysis.hints.length === 0 && <p>{p.noHints}</p>}
           {questionHints.map((h) => (
             <fieldset key={h.id} className="rounded-md border border-black/15 bg-white p-3">
               <legend className="px-1 font-medium">

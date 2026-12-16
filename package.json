@@ -22,7 +22,9 @@
     "catalog:import": "tsx packages/db/src/cli/import.ts",
     "catalog:stale": "tsx packages/db/src/cli/stale.ts",
     "db:seed": "tsx packages/db/src/cli/import.ts data/catalog.seed.csv",
-    "skin:eval": "tsx packages/skin/eval/run.ts"
+    "skin:eval": "tsx packages/skin/eval/run.ts",
+    "leads:delete": "tsx packages/db/src/cli/leads-delete.ts",
+    "conversions:import": "tsx packages/db/src/cli/conversions-import.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
