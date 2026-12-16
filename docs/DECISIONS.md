@@ -76,6 +76,34 @@ seeded by `packages/db/src/cli/e2e-setup.ts`. It re-dates seed prices to "now" s
 when real prices go stale; this happens only in the e2e database, which must be local and end in
 `_e2e`. Status: done.
 
+## 2026-12-16 · Photo helper (phase 2)
+
+- **Self-hosted MediaPipe.** `face_landmarker.task` (float16 v1, 3.7 MB) is committed under
+  `apps/web/public/mediapipe/` and checked against a pinned SHA-256. The WASM runtime (~15 MB) is
+  copied from `node_modules` before `dev`/`build` and is gitignored. MediaPipe Tasks is Apache-2.0;
+  TODO confirm the model card's licence before launch.
+- **Lazy loading.** The model and runtime load only after the user taps "Use camera" or "Upload a
+  photo" (e2e-tested). Home and the rest of the questionnaire don't load them.
+- **No image leaves memory.** Frames go into detached canvases that are wiped after analysis; the
+  camera stream is stopped the moment the photo is taken; the file input is cleared at once. The only
+  server calls are a `photo_used`/`photo_skipped` event with no image. E2E tests intercept every
+  request during the photo step and assert same-origin only and no image bytes.
+- **Runtime bands are ITA bands, not Monk bands.** The app can't know a person's Monk band, so hints
+  are switched per measured ITA band (Chardon thresholds). The eval reports by both, see EVAL.md.
+- **Quality gate is relative where it matters.** "Too dark" is based on crushed pixels, not low
+  lightness, and uneven light uses a relative cheek difference, so deep skin isn't rejected for being
+  deep (unit-tested).
+- **Hint config.** Defaults in `packages/skin/src/config.ts`, overridable per band with the server env
+  `SKIN_HINTS_OFF` (passed to the page as a prop, so env is still read only in `src/env.ts`).
+- **Hints are uncalibrated and ON by default.** The brief asks for hints that can be switched off once
+  the eval shows a problem. No real-face eval has run yet. **Open question for Priyanshu:** ship with
+  hints on, or set `SKIN_HINTS_OFF=dark_circles:*;spots_redness:*;shine:*` until the eval passes?
+  My recommendation is off until evaluated.
+- **No face fixture in the repo.** We didn't download any face images. The real-face e2e test runs only
+  if a consented photo is placed at `apps/web/e2e/fixtures/face.jpg` (gitignored).
+- **Content-Security-Policy (phase 3)** must allow `'wasm-unsafe-eval'` for MediaPipe and keep
+  `connect-src 'self'`.
+
 ## 2026-12-16 · Hosting: not Vercel Hobby
 
 Vercel Hobby is non-commercial; this site earns affiliate commission. Plan for Netlify (native
