@@ -6,3 +6,4 @@ export * from "./derm";
 export * from "./engine";
 export * from "./schedule";
 export * from "./samples";
+export * from "./contact";

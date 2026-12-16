@@ -9,6 +9,7 @@ import { Page } from "@/components/Page";
 import { RoutineView } from "@/components/RoutineView";
 import { getCopy } from "@/i18n";
 import { getDb } from "@/server/db";
+import { LeadForm } from "./LeadForm";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -35,6 +36,7 @@ export default async function RoutinePage({ params }: { params: Promise<{ id: st
   return (
     <Page title={copy.results.title}>
       <RoutineView result={result} routineId={row.id} />
+      {result.status !== "unavailable" && <LeadForm routineId={row.id} />}
       <section className="flex flex-col gap-2 rounded-lg bg-white p-4 text-sm">
         <p>{copy.results.affiliateDisclosure}</p>
         <p>{copy.results.priceNote}</p>
