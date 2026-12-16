@@ -41,10 +41,8 @@ interface Props {
   onSkip: () => void;
 }
 
-const btn =
-  "inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold disabled:opacity-60";
-const primary = `${btn} bg-brand-dark text-white`;
-const secondary = `${btn} border border-brand-dark text-brand-dark`;
+const primary = "btn-primary";
+const secondary = "btn-secondary";
 
 /** Draws a source into a fresh, detached canvas (downscaled), runs the face model, and wipes it. */
 async function analyseSource(
@@ -287,17 +285,14 @@ export function PhotoStep({ hintsOff, onDone, onSkip }: Props) {
           {!phase.analysis.hintsEnabled && <p>{p.hintsOffForPhoto}</p>}
           {phase.analysis.hintsEnabled && phase.analysis.hints.length === 0 && <p>{p.noHints}</p>}
           {questionHints.map((h) => (
-            <fieldset key={h.id} className="rounded-md border border-black/15 bg-white p-3">
+            <fieldset key={h.id} className="card p-4">
               <legend className="px-1 font-medium">
                 {p.hints[h.id]}{" "}
                 {h.experimental && <span className="text-sm">{p.experimental}</span>}
               </legend>
               <div className="flex flex-wrap gap-2">
                 {(["yes", "no", "not_sure"] as const).map((v) => (
-                  <label
-                    key={v}
-                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-black/15 px-3 has-[:checked]:border-brand-dark has-[:checked]:bg-brand/10"
-                  >
+                  <label key={v} className="choice min-h-12 items-center py-2">
                     <input
                       type="radio"
                       name={`hint-${h.id}`}
@@ -315,7 +310,7 @@ export function PhotoStep({ hintsOff, onDone, onSkip }: Props) {
             </fieldset>
           ))}
           {phase.analysis.hints.some((h) => h.id === "shine") && (
-            <p className="rounded-md bg-white p-3">
+            <p className="card bg-sky p-4">
               {p.hints.shine}. <span className="text-muted">{p.shineNote}</span>
             </p>
           )}

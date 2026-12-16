@@ -19,17 +19,14 @@ export function LoginForm() {
         type="password"
         autoComplete="current-password"
         required
-        className="min-h-11 rounded-md border border-black/30 bg-white px-3"
+        className="min-h-12 rounded-2xl border-2 border-ink bg-white px-4 text-lg"
       />
       {state.error && (
         <p role="alert" className="font-medium text-red-800">
           {state.error === "rate" ? s.tooMany : s.wrongPassword}
         </p>
       )}
-      <button
-        type="submit"
-        className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand-dark px-4 font-semibold text-white"
-      >
+      <button type="submit" className="btn-primary">
         {s.login}
       </button>
     </form>

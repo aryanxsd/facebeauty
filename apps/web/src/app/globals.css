@@ -1,20 +1,113 @@
 @import "tailwindcss";
 
-/* Placeholder palette. Replaced with the draft-site palette in phase 1 if docs/reference/draft-site.html is provided. */
+/*
+  RoutineFit design tokens — bold, playful, trustworthy. Mobile first.
+  Contrast: ink/brand-dark on paper and white on brand-dark are all ≥ 7:1 (WCAG AA+).
+  Accent colours (lime, coral, sky, pink) are only ever used behind ink text.
+*/
 @theme {
-  --color-ink: #1f2a2e;
-  --color-paper: #fbf8f4;
-  --color-brand: #2f6f5e;
-  --color-brand-dark: #1f4d41;
-  --color-muted: #55636a;
+  --color-ink: #17111f;
+  --color-paper: #fff7ee;
+  --color-muted: #574f63;
+  --color-brand: #7c3aed;
+  --color-brand-dark: #4c1d95;
+  --color-lime: #d4f87a;
+  --color-coral: #ff8a65;
+  --color-sky: #bae6fd;
+  --color-pink: #fbcfe8;
+  --color-butter: #fde68a;
+
+  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-pop: 4px 4px 0 0 var(--color-ink);
+  --shadow-soft: 0 10px 30px -12px rgb(23 17 31 / 0.25);
+
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(var(--tilt, 0deg));
+    }
+    50% {
+      transform: translateY(-8px) rotate(var(--tilt, 0deg));
+    }
+  }
 }
 
 html {
   color: var(--color-ink);
   background: var(--color-paper);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background:
+    radial-gradient(40rem 30rem at 110% -10%, rgb(124 58 237 / 0.14), transparent 60%),
+    radial-gradient(30rem 25rem at -20% 30%, rgb(212 248 122 / 0.35), transparent 60%),
+    var(--color-paper);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  scroll-margin-top: 8rem;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-brand-dark);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-brand);
+  outline-offset: 3px;
+  border-radius: 0.5rem;
+}
+
+/* Design-system classes (Tailwind v4 custom utilities, so they can build on each other). */
+/* Buttons: 48px tap targets. */
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-semibold transition-transform active:scale-[0.97] disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-brand-dark text-white shadow-[var(--shadow-pop)] hover:-translate-y-0.5;
+}
+@utility btn-secondary {
+  @apply btn border-2 border-ink bg-white text-ink hover:-translate-y-0.5;
+}
+
+/* Choice tiles in the questionnaire. */
+@utility choice {
+  @apply flex min-h-14 cursor-pointer items-start gap-3 rounded-2xl border-2 border-ink/15 bg-white p-4 transition hover:border-ink/40 has-[:checked]:border-ink has-[:checked]:bg-lime has-[:checked]:shadow-[var(--shadow-pop)];
+  & input[type="radio"],
+  & input[type="checkbox"] {
+    @apply mt-0.5 size-5 shrink-0 accent-brand-dark;
+  }
+}
+
+@utility card {
+  @apply rounded-3xl border-2 border-ink bg-white p-5 shadow-[var(--shadow-pop)];
+}
+@utility sticker {
+  @apply inline-flex items-center gap-1 rounded-full border-2 border-ink px-3 py-1 text-sm font-semibold;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -32,7 +32,7 @@ export default async function SampleRoutinesPage() {
             {result.status === "ok" ? (
               <RoutineView result={result} headingLevel={3} />
             ) : (
-              <p className="rounded-lg bg-white p-4">{copy.samples.unavailable}</p>
+              <p className="card">{copy.samples.unavailable}</p>
             )}
           </section>
         );

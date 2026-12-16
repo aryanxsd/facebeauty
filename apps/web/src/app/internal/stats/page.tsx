@@ -96,7 +96,7 @@ export default async function StatsPage({
             type="date"
             name="from"
             defaultValue={range.fromStr}
-            className="min-h-11 rounded-md border border-black/30 bg-white px-2"
+            className="min-h-12 rounded-2xl border-2 border-ink bg-white px-3"
           />
         </label>
         <label className="flex flex-col text-sm">
@@ -105,13 +105,10 @@ export default async function StatsPage({
             type="date"
             name="to"
             defaultValue={range.toStr}
-            className="min-h-11 rounded-md border border-black/30 bg-white px-2"
+            className="min-h-12 rounded-2xl border-2 border-ink bg-white px-3"
           />
         </label>
-        <button
-          type="submit"
-          className="inline-flex min-h-11 items-center rounded-md bg-brand-dark px-4 font-semibold text-white"
-        >
+        <button type="submit" className="btn-primary">
           {s.apply}
         </button>
       </form>
@@ -155,7 +152,7 @@ export default async function StatsPage({
         </table>
       </div>
 
-      <section className="rounded-lg bg-white p-4">
+      <section className="card">
         <h2 className="text-lg font-semibold">{s.purchasesHeading}</h2>
         <dl className="mt-2 grid grid-cols-3 gap-2">
           <div>
@@ -180,7 +177,7 @@ export default async function StatsPage({
         <p className="mt-2 text-sm text-muted">{s.purchasesNote}</p>
       </section>
 
-      <section className="rounded-lg bg-white p-4">
+      <section className="card">
         <h2 className="text-lg font-semibold">{s.targetsHeading}</h2>
         <table className="mt-2 w-full text-sm">
           <thead>

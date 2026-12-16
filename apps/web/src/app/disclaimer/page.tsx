@@ -8,7 +8,7 @@ export default function DisclaimerPage() {
   const copy = getCopy();
   return (
     <Page title={copy.legal.disclaimerTitle}>
-      <p className="rounded-md bg-amber-50 p-3 font-medium">{copy.common.draftNotice}</p>
+      <p className="sticker bg-butter">{copy.common.draftNotice}</p>
       <LegalSections sections={copy.legal.disclaimer} />
     </Page>
   );

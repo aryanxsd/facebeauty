@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { expectNoSeriousA11yIssues } from "./helpers";
 
 const PAGES = [
-  { path: "/", h1: "A simple skincare routine that fits your budget" },
+  { path: "/", h1: "Skincare that fits your budget." },
   { path: "/how-it-works", h1: "How it works" },
   { path: "/sample-routines", h1: "Sample routines" },
   { path: "/get-my-routine", h1: "Get my routine" },

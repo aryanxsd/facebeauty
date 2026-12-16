@@ -16,17 +16,10 @@ export default function ErrorPage({
     <Page title={e.title}>
       <p>{e.body}</p>
       <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={reset}
-          className="inline-flex min-h-11 items-center rounded-md bg-brand-dark px-4 font-semibold text-white"
-        >
+        <button type="button" onClick={reset} className="btn-primary">
           {e.retry}
         </button>
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center rounded-md border border-brand-dark px-4 font-semibold text-brand-dark"
-        >
+        <Link href="/" className="btn-secondary">
           {e.home}
         </Link>
       </div>

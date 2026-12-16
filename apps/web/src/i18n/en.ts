@@ -33,10 +33,37 @@ export const en = {
   },
   home: {
     heading: "A simple skincare routine that fits your budget",
+    headingStart: "Skincare that fits",
+    headingHighlight: "your budget.",
     intro:
-      "Answer a few questions and get a morning and night routine with real products, store prices and a total that stays within your budget.",
+      "Answer a few quick questions. Get a morning and night routine with real products, real store prices, and a total that never goes over your budget.",
     cta: "Get my routine",
+    ctaNote: "About 2 minutes · Free · No sign-up",
     secondary: "See sample routines",
+    stickers: ["Any budget", "Real store prices", "No fake reviews"],
+    visual: {
+      budget: "Your budget",
+      fits: "Fits",
+      steps: ["Cleanser", "Moisturiser", "Sunscreen"],
+      caption: "Illustration",
+      packs: { cleanser: "Wash", serum: "Serum", sunscreen: "SPF" },
+    },
+    stepsHeading: "Three steps. That's it.",
+    steps: [
+      {
+        title: "Tell us about your skin",
+        body: "Skin type, what you want to work on, and your monthly budget.",
+      },
+      {
+        title: "We do the maths",
+        body: "We compare prices across stores and fit the best picks inside your budget.",
+      },
+      {
+        title: "Shop with reasons",
+        body: "Every product says why it's there, where it's sold, and when the price was checked.",
+      },
+    ],
+    finalHeading: "Ready for a routine you can actually afford?",
     pointsHeading: "Why RoutineFit",
     points: [
       {
@@ -316,6 +343,13 @@ export const en = {
     checked: "Price checked {date}",
     buyAt: "View at {store}",
     atStore: "at {store}",
+    summaryLabel: "Your total and budget",
+    meterLabel: "{pct}% of your budget used",
+    meterUsed: "{pct}% of budget used",
+    productsHeading: "Your {n} products",
+    howToUse: "How to use them",
+    whyLabel: "Why we picked it",
+    off: "{pct}% off",
     opensNewTab: "(opens the store's page in a new tab)",
     imageAlt: "{brand} {product}",
     photoCredit: "Photo: {credit}",

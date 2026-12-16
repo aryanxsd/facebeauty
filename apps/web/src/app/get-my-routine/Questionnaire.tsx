@@ -25,12 +25,9 @@ const MAX_BUDGET = 50000;
 const STEP_COUNT = 7;
 const PHOTO_STEP = 1;
 
-const btn =
-  "inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold disabled:opacity-60";
-const primary = `${btn} bg-brand-dark text-white`;
-const secondary = `${btn} border border-brand-dark text-brand-dark`;
-const option =
-  "flex min-h-11 cursor-pointer items-start gap-3 rounded-md border border-black/15 bg-white p-3 has-[:checked]:border-brand-dark has-[:checked]:bg-brand/10";
+const primary = "btn-primary";
+const secondary = "btn-secondary";
+const option = "choice";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -192,13 +189,32 @@ export function Questionnaire({
       <input type="hidden" name="usedPhoto" value={usedPhoto ? "yes" : "no"} />
       {src && <input type="hidden" name="src" value={src} />}
 
-      <p className="text-sm text-muted">
-        {fill(q.progress, { current: shownIndex(step) + 1, total: shownSteps })}
-      </p>
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-semibold text-muted">
+          {fill(q.progress, { current: shownIndex(step) + 1, total: shownSteps })}
+        </p>
+        <div
+          className="h-3 overflow-hidden rounded-full border-2 border-ink bg-white"
+          aria-hidden="true"
+        >
+          <div
+            className="h-full rounded-full bg-lime transition-[width] duration-500"
+            style={{ width: `${((shownIndex(step) + 1) / shownSteps) * 100}%` }}
+          />
+        </div>
+      </div>
 
-      <fieldset className="flex flex-col gap-3" aria-describedby={shownError ? errorId : undefined}>
+      <fieldset
+        key={step}
+        className="flex animate-rise flex-col gap-3"
+        aria-describedby={shownError ? errorId : undefined}
+      >
         <legend className="mb-2">
-          <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-semibold outline-none">
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-3xl font-extrabold leading-tight outline-none"
+          >
             {headings[step]}
           </h2>
         </legend>
@@ -252,9 +268,7 @@ export function Questionnaire({
         {step === 3 && (
           <>
             <p className="text-muted">{q.concerns.help}</p>
-            {prefilled && (
-              <p className="rounded-md bg-brand/10 p-3 text-brand-dark">{q.photo.prefilled}</p>
-            )}
+            {prefilled && <p className="sticker bg-lime">{q.photo.prefilled}</p>}
             {CONCERNS.map((c) => {
               const rank = concerns.indexOf(c);
               return (
@@ -267,7 +281,7 @@ export function Questionnaire({
                   />
                   <span className="flex-1">{copy.labels.concern[c]}</span>
                   {rank >= 0 && (
-                    <span className="rounded-full bg-brand-dark px-2 text-sm font-semibold text-white">
+                    <span className="rounded-full bg-ink px-2 text-sm font-bold text-white">
                       {fill(q.concerns.rank, { n: rank + 1 })}
                     </span>
                   )}
@@ -377,7 +391,7 @@ export function Questionnaire({
                     setError(null);
                   }}
                   aria-describedby="custom-budget-help"
-                  className="min-h-11 rounded-md border border-black/30 bg-white px-3"
+                  className="min-h-12 rounded-2xl border-2 border-ink bg-white px-4 text-lg"
                 />
                 <p id="custom-budget-help" className="text-sm text-muted">
                   {q.budget.customHelp}

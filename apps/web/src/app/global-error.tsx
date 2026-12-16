@@ -18,19 +18,12 @@ export default function GlobalError({
           <h1 className="text-3xl font-semibold">{e.title}</h1>
           <p>{e.body}</p>
           <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={reset}
-              className="inline-flex min-h-11 items-center rounded-md bg-brand-dark px-4 font-semibold text-white"
-            >
+            <button type="button" onClick={reset} className="btn-primary">
               {e.retry}
             </button>
             {/* A plain link: the app's router may be the thing that broke. */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a
-              href="/"
-              className="inline-flex min-h-11 items-center rounded-md border border-brand-dark px-4 font-semibold text-brand-dark"
-            >
+            <a href="/" className="btn-secondary">
               {e.home}
             </a>
           </div>
