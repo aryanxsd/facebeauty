@@ -43,11 +43,14 @@ export function Questionnaire({
   src,
   hintsOff,
   photoEnabled,
+  stores,
 }: {
   src: string | null;
   hintsOff: string;
   photoEnabled: boolean;
+  stores: readonly { id: number; name: string }[];
 }) {
+  const [onlyStores, setOnlyStores] = useState<number[]>([]);
   // When the photo step is switched off it is simply jumped over.
   const shownSteps = photoEnabled ? STEP_COUNT : STEP_COUNT - 1;
   const shownIndex = (s: number) => (photoEnabled || s < PHOTO_STEP ? s : s - 1);
@@ -187,6 +190,9 @@ export function Questionnaire({
       <input type="hidden" name="dermNone" value={dermNone ? "yes" : "no"} />
       <input type="hidden" name="budgetRupees" value={budgetValue} />
       <input type="hidden" name="usedPhoto" value={usedPhoto ? "yes" : "no"} />
+      {onlyStores.map((id) => (
+        <input key={id} type="hidden" name="stores" value={id} />
+      ))}
       {src && <input type="hidden" name="src" value={src} />}
 
       <div className="flex flex-col gap-2">
@@ -397,6 +403,34 @@ export function Questionnaire({
                   {q.budget.customHelp}
                 </p>
               </div>
+            )}
+            {stores.length > 1 && (
+              <fieldset className="mt-4 flex flex-col gap-2">
+                <legend className="font-display text-xl font-extrabold">
+                  {q.budget.storesHeading}
+                </legend>
+                <p className="text-sm text-muted">{q.budget.storesHelp}</p>
+                <div className="flex flex-wrap gap-2">
+                  {stores.map((st) => (
+                    <label
+                      key={st.id}
+                      className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-ink/20 bg-white px-4 font-semibold has-[:checked]:border-ink has-[:checked]:bg-lime"
+                    >
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-brand-dark"
+                        checked={onlyStores.includes(st.id)}
+                        onChange={() =>
+                          setOnlyStores((cur) =>
+                            cur.includes(st.id) ? cur.filter((x) => x !== st.id) : [...cur, st.id],
+                          )
+                        }
+                      />
+                      {st.name}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             )}
           </>
         )}

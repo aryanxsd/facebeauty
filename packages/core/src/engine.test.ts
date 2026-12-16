@@ -266,3 +266,70 @@ describe("buildSchedule", () => {
     expect(s.night.map((p) => p.step)).toEqual(["cleanser", "serum", "moisturiser"]);
   });
 });
+
+describe("comparing sellers", () => {
+  // Same product (same product id) at three stores.
+  function multiStore() {
+    const base = catalog().filter((o) => o.product.step !== "cleanser");
+    const product = {
+      id: 9001,
+      brand: "Brand",
+      name: "Multi-store cleanser",
+      step: "cleanser" as const,
+      sizeValue: 100,
+      sizeUnit: "ml" as const,
+      skinTypes: ["oily", "dry", "combination", "normal"] as const,
+      concerns: ["acne_prone"] as const,
+      unsuitableFor: [] as const,
+      keyIngredients: [] as const,
+      fragranceFree: false,
+      spf: null,
+      isPrescription: false,
+    };
+    const at = (id: number, storeId: number, storeName: string, rupees: number, extra = {}) => ({
+      id,
+      storeId,
+      storeName,
+      pricePaise: rupees * 100,
+      mrpPaise: 30000,
+      url: `https://example.test/${id}`,
+      affiliateUrl: null,
+      inStock: true,
+      checkedAt: new Date("2026-12-13T00:00:00+05:30"),
+      product,
+      ...extra,
+    });
+    return [
+      ...base,
+      at(801, 11, "Store B", 240),
+      at(802, 12, "Store A", 199),
+      at(803, 13, "Store C", 260),
+      at(804, 14, "Store D", 150, { inStock: false }),
+      at(805, 15, "Store E", 120, { checkedAt: new Date("2026-10-01T00:00:00+05:30") }),
+    ];
+  }
+
+  it("picks the cheapest in-stock, fresh seller and lists all sellers cheapest first", () => {
+    const r = buildRoutine(profile(), multiStore(), OPTS);
+    const c = r.picks.find((p) => p.step === "cleanser");
+    expect(c?.storeName).toBe("Store A");
+    expect(c?.pricePaise).toBe(19900);
+    expect(c?.sellers?.map((s) => [s.storeName, s.pricePaise])).toEqual([
+      ["Store A", 19900],
+      ["Store B", 24000],
+      ["Store C", 26000],
+    ]);
+  });
+
+  it("'only shop from' keeps to the chosen stores", () => {
+    const r = buildRoutine(profile({ allowedStoreIds: [11, 13, 1] }), multiStore(), OPTS);
+    const c = r.picks.find((p) => p.step === "cleanser");
+    expect(c?.storeName).toBe("Store B");
+    expect(c?.sellers?.map((s) => s.storeName)).toEqual(["Store B", "Store C"]);
+  });
+
+  it("an empty store filter means any store", () => {
+    const r = buildRoutine(profile({ allowedStoreIds: [] }), multiStore(), OPTS);
+    expect(r.picks.find((p) => p.step === "cleanser")?.storeName).toBe("Store A");
+  });
+});

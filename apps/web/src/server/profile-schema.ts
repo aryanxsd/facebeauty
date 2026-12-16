@@ -20,6 +20,7 @@ export const questionnaireSchema = z
     dermNone: z.enum(["yes", "no"]),
     budgetRupees: z.coerce.number().int().min(MIN_BUDGET_RUPEES).max(MAX_BUDGET_RUPEES),
     usedPhoto: z.enum(["yes", "no"]).default("no"),
+    stores: z.array(z.coerce.number().int().positive()).max(30).default([]),
     src: z.string().optional(),
   })
   .refine(
@@ -39,6 +40,7 @@ export function formDataToQuestionnaire(fd: FormData) {
     dermNone: fd.get("dermNone") ?? "no",
     budgetRupees: fd.get("budgetRupees"),
     usedPhoto: fd.get("usedPhoto") ?? undefined,
+    stores: fd.getAll("stores"),
     src: fd.get("src") ?? undefined,
   });
 }
@@ -50,5 +52,6 @@ export function toProfile(q: QuestionnaireInput): Profile {
     sensitive: q.sensitive === "yes",
     budgetPaise: rupeesToPaise(q.budgetRupees),
     dermFlags: q.dermFlags,
+    ...(q.stores.length ? { allowedStoreIds: q.stores } : {}),
   };
 }

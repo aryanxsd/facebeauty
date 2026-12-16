@@ -5,9 +5,11 @@ import {
   applyHintOverrides,
   resolveHintSpec,
 } from "@routinefit/skin";
+import { loadActiveStores } from "@routinefit/db";
 import { Page } from "@/components/Page";
 import { getServerEnv } from "@/env";
 import { getCopy } from "@/i18n";
+import { getDb } from "@/server/db";
 import { parseSrc } from "@/server/session";
 import { Questionnaire } from "./Questionnaire";
 
@@ -29,7 +31,12 @@ export default async function GetMyRoutinePage({
   const photoEnabled = anyHintEnabled(applyHintOverrides(DEFAULT_HINT_CONFIG, hintSpec).config);
   return (
     <Page title={copy.quiz.title}>
-      <Questionnaire src={src} hintsOff={hintSpec} photoEnabled={photoEnabled} />
+      <Questionnaire
+        src={src}
+        hintsOff={hintSpec}
+        photoEnabled={photoEnabled}
+        stores={await loadActiveStores(getDb())}
+      />
     </Page>
   );
 }

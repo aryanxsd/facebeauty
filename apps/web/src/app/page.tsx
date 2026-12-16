@@ -96,6 +96,42 @@ export default function HomePage() {
         </ol>
       </section>
 
+      <section aria-labelledby="compare-heading" className="grid items-center gap-8 md:grid-cols-2">
+        <div className="flex flex-col gap-3">
+          <h2 id="compare-heading" className="text-3xl font-extrabold sm:text-4xl">
+            {h.compare.heading}
+          </h2>
+          <p className="text-lg text-muted">{h.compare.body}</p>
+        </div>
+        <figure className="card -rotate-1 bg-paper" aria-hidden="true">
+          <ul className="flex flex-col gap-2">
+            {h.compare.rows.map((name, i) => (
+              <li
+                key={name}
+                className={`flex min-h-12 items-center justify-between rounded-2xl px-4 font-semibold ${i === 0 ? "border-2 border-ink bg-lime" : "bg-white"}`}
+              >
+                <span className="flex items-center gap-2">
+                  {name}
+                  {i === 0 && (
+                    <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold uppercase text-white">
+                      {h.compare.cheapest}
+                    </span>
+                  )}
+                </span>
+                <span className="flex gap-1" aria-hidden="true">
+                  {Array.from({ length: i + 2 }, (_, k) => (
+                    <span key={k} className="h-3 w-3 rounded-full bg-ink/70" />
+                  ))}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <figcaption className="mt-3 text-center text-xs font-semibold text-muted">
+            {h.compare.caption}
+          </figcaption>
+        </figure>
+      </section>
+
       <section aria-labelledby="why" className="flex flex-col gap-5">
         <h2 id="why" className="text-3xl font-extrabold sm:text-4xl">
           {h.pointsHeading}

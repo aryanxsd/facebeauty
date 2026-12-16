@@ -21,6 +21,8 @@ export interface Profile {
   budgetPaise: Paise;
   dermFlags: readonly DermFlag[];
   preferredStoreIds?: readonly number[];
+  /** If set and non-empty, only offers from these stores are used ("only shop from…"). */
+  allowedStoreIds?: readonly number[];
 }
 
 export interface EngineOptions {
@@ -36,6 +38,16 @@ export type Reason =
   | { kind: "fragrance_free" }
   | { kind: "spf"; spf: number }
   | { kind: "preferred_store" };
+
+/** One store's price for a picked product, for the "compare sellers" list. */
+export interface SellerOffer {
+  offerId: number;
+  storeName: string;
+  pricePaise: Paise;
+  mrpPaise: Paise | null;
+  isAffiliate: boolean;
+  checkedAt: string;
+}
 
 export interface RoutinePick {
   step: Step;
@@ -56,6 +68,11 @@ export interface RoutinePick {
   /** Optional product photo (older saved routines don't have it). */
   imagePath?: string | null;
   imageCredit?: string | null;
+  /**
+   * Every suitable, fresh, in-stock seller of this exact product (same size), cheapest first.
+   * Includes the picked offer. Older saved routines don't have it.
+   */
+  sellers?: SellerOffer[];
   reasons: Reason[];
 }
 
@@ -107,6 +124,8 @@ export function isSuitableOffer(
 ): boolean {
   const p = offer.product;
   if (p.isPrescription) return false;
+  if (profile.allowedStoreIds?.length && !profile.allowedStoreIds.includes(offer.storeId))
+    return false;
   if (!offer.inStock) return false;
   if (!isFresh(offer.checkedAt, opts.now, opts.staleDays)) return false;
   if (!Number.isInteger(offer.pricePaise) || offer.pricePaise <= 0) return false;
@@ -199,7 +218,41 @@ function betterCheapest(a: Combo, b: Combo): boolean {
   return a.idKey < b.idKey;
 }
 
-function toPick(c: Candidate): RoutinePick {
+function toSeller(o: CatalogOffer): SellerOffer {
+  return {
+    offerId: o.id,
+    storeName: o.storeName,
+    pricePaise: o.pricePaise,
+    mrpPaise: o.mrpPaise,
+    isAffiliate: o.affiliateUrl !== null,
+    checkedAt: o.checkedAt.toISOString(),
+  };
+}
+
+/** All sellers per product id, cheapest first (ties: store name, then offer id). */
+function sellersByProduct(cands: readonly Candidate[]): Map<number, SellerOffer[]> {
+  const map = new Map<number, CatalogOffer[]>();
+  for (const c of cands) {
+    const list = map.get(c.offer.product.id) ?? [];
+    list.push(c.offer);
+    map.set(c.offer.product.id, list);
+  }
+  const out = new Map<number, SellerOffer[]>();
+  for (const [id, list] of map) {
+    out.set(
+      id,
+      [...list]
+        .sort(
+          (a, b) =>
+            a.pricePaise - b.pricePaise || a.storeName.localeCompare(b.storeName) || a.id - b.id,
+        )
+        .map(toSeller),
+    );
+  }
+  return out;
+}
+
+function toPick(c: Candidate, sellers?: Map<number, SellerOffer[]>): RoutinePick {
   const { offer } = c;
   return {
     step: offer.product.step,
@@ -217,6 +270,7 @@ function toPick(c: Candidate): RoutinePick {
     checkedAt: offer.checkedAt.toISOString(),
     imagePath: offer.product.imagePath ?? null,
     imageCredit: offer.product.imageCredit ?? null,
+    sellers: sellers?.get(c.offer.product.id) ?? [toSeller(c.offer)],
     reasons: c.reasons,
   };
 }
@@ -252,6 +306,7 @@ export function buildRoutine(
   const suitable = offers
     .filter((o) => isSuitableOffer(o, profile, derm.forceGentle, opts))
     .map((o) => score(o, ctx));
+  const sellers = sellersByProduct(suitable);
 
   const byStep = (step: Step) => suitable.filter((c) => c.offer.product.step === step);
   const basicLists = BASIC_STEPS.map((step) => topCandidates(byStep(step), topN));
@@ -331,7 +386,7 @@ export function buildRoutine(
     return {
       ...base,
       status: "over_budget",
-      picks: fallback.items.map(toPick),
+      picks: fallback.items.map((c) => toPick(c, sellers)),
       totalPaise: fallback.total,
       moneyLeftPaise: profile.budgetPaise - fallback.total,
       targetConcern: null,
@@ -346,7 +401,7 @@ export function buildRoutine(
   return {
     ...base,
     status: "ok",
-    picks: best.items.map(toPick),
+    picks: best.items.map((c) => toPick(c, sellers)),
     totalPaise: best.total,
     moneyLeftPaise: profile.budgetPaise - best.total,
     targetConcern: best.hasTargeted ? targetConcern : null,

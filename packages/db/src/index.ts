@@ -2,6 +2,7 @@ export * as schema from "./schema";
 export { createDb, type Db } from "./client";
 export { getDbEnv, isLocalDatabaseUrl } from "./env";
 export {
+  loadActiveStores,
   loadCatalogOffers,
   loadStaleOffers,
   upsertOfferInputs,

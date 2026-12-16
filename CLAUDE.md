@@ -48,6 +48,7 @@ pnpm db:migrate         # apply migrations (local only)
 pnpm db:seed            # import data/catalog.seed.csv
 pnpm catalog:import <f> # validate + upsert a catalog CSV (see data/README.md)
 pnpm catalog:stale      # offers older than STALE_OFFER_DAYS
+pnpm catalog:verify [x] # open candidate store pages, type the price you see, save to the catalog
 pnpm leads:delete <x>  # delete a lead by email/phone (or --id <uuid>) on request
 pnpm conversions:import <f> # import an affiliate report CSV (network,order_ref,offer_id,amount_inr,commission_inr,reported_at)
 pnpm skin:eval [dir]     # photo-hint fairness eval on consented local photos (docs/EVAL.md)

@@ -24,7 +24,8 @@
     "db:seed": "tsx packages/db/src/cli/import.ts data/catalog.seed.csv",
     "skin:eval": "tsx packages/skin/eval/run.ts",
     "leads:delete": "tsx packages/db/src/cli/leads-delete.ts",
-    "conversions:import": "tsx packages/db/src/cli/conversions-import.ts"
+    "conversions:import": "tsx packages/db/src/cli/conversions-import.ts",
+    "catalog:verify": "tsx packages/db/src/cli/verify.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

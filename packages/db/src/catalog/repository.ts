@@ -201,3 +201,13 @@ export async function loadStaleOffers(
     ageDays: Math.floor((now.getTime() - r.checkedAt.getTime()) / (24 * 60 * 60 * 1000)),
   }));
 }
+
+/** Active stores that have at least one offer, for the "only shop from" filter. */
+export async function loadActiveStores(db: Db): Promise<{ id: number; name: string }[]> {
+  return db
+    .selectDistinct({ id: stores.id, name: stores.name })
+    .from(stores)
+    .innerJoin(offers, eq(offers.storeId, stores.id))
+    .where(eq(stores.active, true))
+    .orderBy(asc(stores.name));
+}

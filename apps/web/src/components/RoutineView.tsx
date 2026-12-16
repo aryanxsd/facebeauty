@@ -92,6 +92,59 @@ function ProductVisual({ pick }: { pick: RoutinePick }) {
   );
 }
 
+/** All stores selling this exact product, cheapest first, each linking to its own page. */
+function SellerList({ pick, routineId }: { pick: RoutinePick; routineId?: string }) {
+  const r = getCopy().results;
+  const sellers = pick.sellers ?? [];
+  if (sellers.length <= 1) {
+    return <p className="text-sm text-muted">{fill(r.onlySeller, { store: pick.storeName })}</p>;
+  }
+  const priciest = sellers[sellers.length - 1];
+  const cheapest = sellers[0];
+  const saving = priciest && cheapest ? priciest.pricePaise - cheapest.pricePaise : 0;
+  return (
+    <div className="rounded-2xl border-2 border-ink/15 bg-paper p-3">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-bold">{fill(r.compared, { n: sellers.length })}</p>
+        {saving > 0 && priciest && (
+          <p className="rounded-full bg-lime px-2 py-0.5 text-xs font-bold">
+            {fill(r.saveVs, { amount: formatPaise(saving), store: priciest.storeName })}
+          </p>
+        )}
+      </div>
+      <ul className="flex flex-col gap-1.5" aria-label={r.sellersLabel}>
+        {sellers.map((s, i) => (
+          <li key={s.offerId}>
+            <a
+              href={goHref(s.offerId, routineId)}
+              rel={PRODUCT_LINK_REL}
+              target="_blank"
+              aria-label={fill(r.sellerLink, {
+                store: s.storeName,
+                price: formatPaise(s.pricePaise),
+              })}
+              className={`flex min-h-11 items-center justify-between gap-2 rounded-xl px-3 font-semibold transition hover:-translate-y-0.5 ${i === 0 ? "border-2 border-ink bg-white" : "bg-white/70"}`}
+            >
+              <span className="flex items-center gap-2">
+                {s.storeName}
+                {i === 0 && (
+                  <span className="rounded-full bg-ink px-2 py-0.5 text-[11px] font-bold uppercase text-white">
+                    {r.cheapest}
+                  </span>
+                )}
+              </span>
+              <span className="flex items-center gap-1 font-display text-lg font-extrabold">
+                {formatPaise(s.pricePaise)}
+                <ExternalIcon />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function ProductCard({
   pick,
   routineId,
@@ -155,6 +208,8 @@ function ProductCard({
           </p>
         </div>
       </div>
+
+      <SellerList pick={pick} routineId={routineId} />
 
       <ul className="flex flex-wrap gap-1.5 text-sm" aria-label={r.whyLabel}>
         {pick.reasons.map((reason, i) => (

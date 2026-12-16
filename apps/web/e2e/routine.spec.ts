@@ -23,6 +23,17 @@ test.describe("questionnaire → routine (mobile)", () => {
     await expect(page.getByRole("heading", { name: "Morning" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Night" })).toBeVisible();
     await expect(page.getByText("Minimalist 10% Niacinamide").first()).toBeVisible();
+
+    // Price comparison: same product at two stores, cheapest first and picked.
+    const sellers = page.getByRole("list", { name: "Prices at each store" });
+    await expect(sellers).toHaveCount(1);
+    const sellerLinks = sellers.getByRole("link");
+    await expect(sellerLinks).toHaveCount(2);
+    await expect(sellerLinks.nth(0)).toHaveAccessibleName("Minimalist, ₹237");
+    await expect(sellerLinks.nth(1)).toHaveAccessibleName("Test Pharmacy, ₹299");
+    await expect(sellerLinks.nth(1)).toHaveAttribute("rel", "sponsored nofollow noopener");
+    await expect(page.getByText("Compared 2 stores")).toBeVisible();
+    await expect(page.getByText("Save ₹62 vs Test Pharmacy")).toBeVisible();
     await expect(page.getByText(/Price checked/).first()).toBeVisible();
     await expect(page.getByText(/Some links are affiliate links/)).toBeVisible();
     await expect(page.getByText(/not medical advice/).first()).toBeVisible();

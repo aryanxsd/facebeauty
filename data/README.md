@@ -49,3 +49,24 @@ Only use photos you have the right to use:
 Don't copy images from Amazon, Flipkart or other store pages: that breaks their terms and the brand's
 copyright. Save images as square WebP (about 400×400, under 40 KB) in `apps/web/public/products/`.
 Without an image, the site shows a neutral tile with the brand's initial.
+
+## Adding more stores for price comparison (no scraping)
+
+`data/candidates/offers-to-verify.csv` lists where each product appears to be sold (found with a web
+search, 16 Dec 2026). The prices in it were seen in search snapshots and are **not verified**: some
+are old, some are multi-packs or out of stock. They are never shown on the site.
+
+To turn them into real offers:
+
+```
+pnpm catalog:verify              # all candidates
+pnpm catalog:verify niacinamide  # just one product
+pnpm db:seed                     # then load the updated catalog
+```
+
+For each row the store page opens in your browser. Check it's the same product and size, then type
+the price you see (Enter skips, x = not sold, q = save and quit). The row is written to
+`catalog.seed.csv` with today's date. The site then lists every store for that product, cheapest
+first, with a link to each.
+
+To add a new candidate, add a row to the candidates file (the product must already be in the catalog).

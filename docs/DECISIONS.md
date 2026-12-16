@@ -140,6 +140,19 @@ when real prices go stale; this happens only in the e2e database, which must be 
   pages fetched by code). Each is marked "verify" in the CSV notes; the Cetaphil cleanser still points
   to the store home page.
 
+## 2026-12-17 · Store comparison without scraping
+
+- Each pick now carries every suitable, fresh, in-stock seller of the same product and size,
+  cheapest first (`RoutinePick.sellers`). The engine already picks the cheapest seller; cards list the
+  rest with direct links (all through `/go`). Optional "only shop from" filter
+  (`Profile.allowedStoreIds`).
+- Priyanshu asked for scraping of stores and their photos; declined. Scraping breaks store and
+  affiliate-programme terms (risking the income source), and store photos are the brands'.
+  Instead: candidate listings found by web search go into `data/candidates/` (unverified, never
+  shown), and `pnpm catalog:verify` opens each page in the owner's browser to type the real price.
+- No openly-licensed photos of the exact products were found (Wikimedia had other products only), so
+  cards keep the illustrated packs until photos are shot or licensed.
+
 ## 2026-12-16 · Hosting: not Vercel Hobby
 
 Vercel Hobby is non-commercial; this site earns affiliate commission. Plan for Netlify (native
