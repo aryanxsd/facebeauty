@@ -7,6 +7,13 @@ import { completeQuestionnaire, expectNoSeriousA11yIssues } from "./helpers";
 
 const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
 
+// Each test looks like a different visitor, so the lead form's rate limit (5/min per IP) counts
+// only that test's own submissions.
+test.beforeEach(async ({ page }) => {
+  const n = () => Math.floor(Math.random() * 250) + 1;
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": `198.51.${n()}.${n()}` });
+});
+
 test("send-me-this-routine needs consent, stores the contact, and deleting it removes it", async ({
   page,
 }, testInfo) => {
