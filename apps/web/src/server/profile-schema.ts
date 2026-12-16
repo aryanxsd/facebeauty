@@ -19,6 +19,7 @@ export const questionnaireSchema = z
       .refine((a) => new Set(a).size === a.length, "duplicate flag"),
     dermNone: z.enum(["yes", "no"]),
     budgetRupees: z.coerce.number().int().min(MIN_BUDGET_RUPEES).max(MAX_BUDGET_RUPEES),
+    usedPhoto: z.enum(["yes", "no"]).default("no"),
     src: z.string().optional(),
   })
   .refine(
@@ -37,6 +38,7 @@ export function formDataToQuestionnaire(fd: FormData) {
     dermFlags: fd.getAll("dermFlags"),
     dermNone: fd.get("dermNone") ?? "no",
     budgetRupees: fd.get("budgetRupees"),
+    usedPhoto: fd.get("usedPhoto") ?? undefined,
     src: fd.get("src") ?? undefined,
   });
 }

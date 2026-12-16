@@ -13,6 +13,16 @@ export interface QuizState {
   error: string | null;
 }
 
+/** Records only that the photo step was used or skipped. Never receives any image data. */
+export async function logPhotoChoice(
+  name: "photo_used" | "photo_skipped",
+  src: string | null,
+): Promise<void> {
+  if (name !== "photo_used" && name !== "photo_skipped") return;
+  const sessionId = await getOrCreateSessionId();
+  await logEvent({ name, sessionId, src: parseSrc(src) });
+}
+
 /** Logged when the user confirms their age and starts the questions. */
 export async function startQuestionnaire(src: string | null): Promise<void> {
   const sessionId = await getOrCreateSessionId();
@@ -38,7 +48,7 @@ export async function createRoutine(_prev: QuizState, formData: FormData): Promi
       concerns: [...profile.concerns],
       sensitive: profile.sensitive,
       budgetPaise: profile.budgetPaise,
-      usedPhoto: false, // photo step arrives in phase 2
+      usedPhoto: parsed.data.usedPhoto === "yes",
       result,
       src,
     })

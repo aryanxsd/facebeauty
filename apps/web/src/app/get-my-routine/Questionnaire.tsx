@@ -11,12 +11,19 @@ import {
   type SkinType,
 } from "@routinefit/core";
 import { fill, getCopy } from "@/i18n";
-import { createRoutine, startQuestionnaire, type QuizState } from "@/server/actions";
+import {
+  createRoutine,
+  logPhotoChoice,
+  startQuestionnaire,
+  type QuizState,
+} from "@/server/actions";
+import { PhotoStep, type PhotoOutcome } from "./PhotoStep";
 
 const BUDGET_PRESETS = [499, 999, 1999, 2999] as const;
 const MIN_BUDGET = 100;
 const MAX_BUDGET = 50000;
-const STEP_COUNT = 6;
+const STEP_COUNT = 7;
+const PHOTO_STEP = 1;
 
 const btn =
   "inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold disabled:opacity-60";
@@ -35,7 +42,7 @@ function SubmitButton() {
   );
 }
 
-export function Questionnaire({ src }: { src: string | null }) {
+export function Questionnaire({ src, hintsOff }: { src: string | null; hintsOff: string | null }) {
   const copy = getCopy();
   const q = copy.quiz;
   const [state, formAction] = useActionState<QuizState, FormData>(createRoutine, { error: null });
@@ -50,6 +57,24 @@ export function Questionnaire({ src }: { src: string | null }) {
   const [dermNone, setDermNone] = useState(false);
   const [budget, setBudget] = useState<string>("");
   const [customBudget, setCustomBudget] = useState("");
+  const [usedPhoto, setUsedPhoto] = useState(false);
+  const [prefilled, setPrefilled] = useState(false);
+
+  function onPhotoDone(outcome: PhotoOutcome) {
+    setUsedPhoto(true);
+    if (outcome.concerns.length > 0) {
+      setConcerns((cur) => [...new Set([...cur, ...outcome.concerns])].slice(0, 3));
+      setPrefilled(true);
+    }
+    void logPhotoChoice("photo_used", src);
+    setStep(PHOTO_STEP + 1);
+  }
+
+  function onPhotoSkip() {
+    setUsedPhoto(false);
+    void logPhotoChoice("photo_skipped", src);
+    setStep(PHOTO_STEP + 1);
+  }
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
@@ -72,9 +97,9 @@ export function Questionnaire({ src }: { src: string | null }) {
   function next() {
     const checks: Record<number, [boolean, string]> = {
       0: [age, q.age.error],
-      1: [skinType !== null, q.skinType.error],
-      3: [sensitive !== null, q.sensitive.error],
-      4: [dermNone || dermFlags.length > 0, q.derm.error],
+      2: [skinType !== null, q.skinType.error],
+      4: [sensitive !== null, q.sensitive.error],
+      5: [dermNone || dermFlags.length > 0, q.derm.error],
     };
     const check = checks[step];
     if (check && !check[0]) {
@@ -111,6 +136,7 @@ export function Questionnaire({ src }: { src: string | null }) {
 
   const headings = [
     q.age.heading,
+    q.photo.heading,
     q.skinType.heading,
     q.concerns.heading,
     q.sensitive.heading,
@@ -145,6 +171,7 @@ export function Questionnaire({ src }: { src: string | null }) {
       ))}
       <input type="hidden" name="dermNone" value={dermNone ? "yes" : "no"} />
       <input type="hidden" name="budgetRupees" value={budgetValue} />
+      <input type="hidden" name="usedPhoto" value={usedPhoto ? "yes" : "no"} />
       {src && <input type="hidden" name="src" value={src} />}
 
       <p className="text-sm text-muted">
@@ -176,7 +203,11 @@ export function Questionnaire({ src }: { src: string | null }) {
           </>
         )}
 
-        {step === 1 && (
+        {step === PHOTO_STEP && (
+          <PhotoStep hintsOff={hintsOff} onDone={onPhotoDone} onSkip={onPhotoSkip} />
+        )}
+
+        {step === 2 && (
           <>
             <p className="text-muted">{q.skinType.help}</p>
             {SKIN_TYPES.map((t) => (
@@ -200,9 +231,12 @@ export function Questionnaire({ src }: { src: string | null }) {
           </>
         )}
 
-        {step === 2 && (
+        {step === 3 && (
           <>
             <p className="text-muted">{q.concerns.help}</p>
+            {prefilled && (
+              <p className="rounded-md bg-brand/10 p-3 text-brand-dark">{q.photo.prefilled}</p>
+            )}
             {CONCERNS.map((c) => {
               const rank = concerns.indexOf(c);
               return (
@@ -225,7 +259,7 @@ export function Questionnaire({ src }: { src: string | null }) {
           </>
         )}
 
-        {step === 3 && (
+        {step === 4 && (
           <>
             <p className="text-muted">{q.sensitive.help}</p>
             {(["yes", "no"] as const).map((v) => (
@@ -246,7 +280,7 @@ export function Questionnaire({ src }: { src: string | null }) {
           </>
         )}
 
-        {step === 4 && (
+        {step === 5 && (
           <>
             <p className="text-muted">{q.derm.help}</p>
             {DERM_FLAGS.map((f) => (
@@ -276,7 +310,7 @@ export function Questionnaire({ src }: { src: string | null }) {
           </>
         )}
 
-        {step === 5 && (
+        {step === 6 && (
           <>
             <p className="text-muted">{q.budget.help}</p>
             {BUDGET_PRESETS.map((b) => (
@@ -346,7 +380,7 @@ export function Questionnaire({ src }: { src: string | null }) {
             {copy.common.back}
           </button>
         )}
-        {step < STEP_COUNT - 1 ? (
+        {step === PHOTO_STEP ? null : step < STEP_COUNT - 1 ? (
           <button type="button" className={primary} onClick={next}>
             {copy.common.continue}
           </button>
