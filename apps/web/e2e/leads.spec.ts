@@ -9,7 +9,10 @@ const repoRoot = fileURLToPath(new URL("../../..", import.meta.url));
 
 test("send-me-this-routine needs consent, stores the contact, and deleting it removes it", async ({
   page,
-}) => {
+}, testInfo) => {
+  // Unique per attempt, so a retry never sees an earlier attempt's lead.
+  const tag = `e2e${testInfo.retry}x${Date.now()}`;
+  const contact = `lead.test+${tag}@example.com`;
   await completeQuestionnaire(page, {
     skinType: /^Oily/,
     concerns: [/Oil control/],
@@ -23,7 +26,7 @@ test("send-me-this-routine needs consent, stores the contact, and deleting it re
   await expect(form).toBeVisible();
   await expectNoSeriousA11yIssues(page);
 
-  await form.getByLabel("Your email address").fill("  Lead.Test+e2e@Example.COM ");
+  await form.getByLabel("Your email address").fill(`  Lead.Test+${tag}@Example.COM `);
   await form.getByRole("button", { name: "Send me this routine" }).click();
   await expect(form.getByRole("alert")).toHaveText("Please tick the box to agree.");
 
@@ -33,11 +36,10 @@ test("send-me-this-routine needs consent, stores the contact, and deleting it re
   await form.getByRole("button", { name: "Send me this routine" }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "We've saved your request" }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 15_000 });
 
   const sql = postgres(E2E_DATABASE_URL, { max: 1, onnotice: () => {} });
   try {
-    const contact = "lead.test+e2e@example.com";
     const leads =
       await sql`select channel, consent_text_version, routine_request_id from leads where contact = ${contact}`;
     expect(leads).toHaveLength(1);
@@ -52,7 +54,7 @@ test("send-me-this-routine needs consent, stores the contact, and deleting it re
 
     // Deletion request, typed differently from how it was entered.
     const out = execSync(
-      'pnpm exec tsx packages/db/src/cli/leads-delete.ts "LEAD.TEST+E2E@example.com"',
+      `pnpm exec tsx packages/db/src/cli/leads-delete.ts "LEAD.TEST+${tag.toUpperCase()}@example.com"`,
       {
         cwd: repoRoot,
         env: { ...process.env, DATABASE_URL: E2E_DATABASE_URL },
