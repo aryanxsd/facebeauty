@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { schema } from "@routinefit/db";
 import { getDb } from "@/server/db";
+import { clientIp, limits } from "@/server/rate-limit";
 import { logEvent } from "@/server/events";
 import {
   SESSION_COOKIE,
@@ -22,6 +23,13 @@ const routineIdSchema = z.uuid();
  * in our own catalog (never to a URL taken from the request), so this is not an open redirect.
  */
 export async function GET(req: NextRequest, ctx: { params: Promise<{ offerId: string }> }) {
+  const limit = limits.go.hit(clientIp(req.headers));
+  if (!limit.ok) {
+    return new NextResponse("Too many requests", {
+      status: 429,
+      headers: { "Retry-After": String(limit.retryAfterSec) },
+    });
+  }
   const { offerId: rawId } = await ctx.params;
   const offerId = offerIdSchema.safeParse(rawId);
   if (!offerId.success) return new NextResponse("Not found", { status: 404 });
