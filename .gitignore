@@ -13,3 +13,9 @@ blob-report/
 .DS_Store
 # local consented eval photos never get committed
 eval-photos/
+
+# copied from node_modules by apps/web/scripts/mediapipe-assets.mjs
+apps/web/public/mediapipe/wasm/
+
+# consented face photos for local e2e only — never commit
+apps/web/e2e/fixtures/face.*

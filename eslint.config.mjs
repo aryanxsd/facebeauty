@@ -13,6 +13,7 @@ export default tseslint.config(
       "**/test-results/**",
       "packages/db/drizzle/**",
       "apps/web/next-env.d.ts",
+      "apps/web/public/**",
       "docs/**",
     ],
   },
