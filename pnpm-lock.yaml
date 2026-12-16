@@ -47,6 +47,9 @@ importers:
       '@routinefit/skin':
         specifier: workspace:*
         version: link:../../packages/skin
+      drizzle-orm:
+        specifier: ^0.45.4
+        version: 0.45.4(postgres@3.4.11)
       next:
         specifier: 16.5.2
         version: 16.5.2(@babel/core@7.29.20)(@playwright/test@1.66.0)(@types/node@24.19.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
