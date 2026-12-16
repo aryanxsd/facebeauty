@@ -21,7 +21,8 @@
     "db:migrate": "pnpm --filter @routinefit/db migrate",
     "catalog:import": "tsx packages/db/src/cli/import.ts",
     "catalog:stale": "tsx packages/db/src/cli/stale.ts",
-    "db:seed": "tsx packages/db/src/cli/import.ts data/catalog.seed.csv"
+    "db:seed": "tsx packages/db/src/cli/import.ts data/catalog.seed.csv",
+    "skin:eval": "tsx packages/skin/eval/run.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
