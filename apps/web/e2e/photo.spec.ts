@@ -75,6 +75,13 @@ test("upload: photo is analysed on the device, nothing carries image data, then 
   page,
   baseURL,
 }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __csp: string[] };
+    w.__csp = [];
+    document.addEventListener("securitypolicyviolation", (e) =>
+      w.__csp.push(`${e.violatedDirective} ${e.blockedURI}`),
+    );
+  });
   await passAgeGate(page);
   await expect(page.getByText(/never uploaded or saved/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Skip photo" })).toBeVisible();
@@ -91,6 +98,7 @@ test("upload: photo is analysed on the device, nothing carries image data, then 
     timeout: 60_000,
   });
   await expect(page.getByText("We couldn't find a face.", { exact: false })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { __csp: string[] }).__csp)).toEqual([]);
   await expect(page.getByRole("button", { name: "Skip photo" })).toBeVisible();
   await skipPhoto(page);
   const requests = rec.stop();

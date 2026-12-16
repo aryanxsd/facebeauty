@@ -1,0 +1,4 @@
+network,order_ref,offer_id,amount_inr,commission_inr,reported_at
+e2e-net,E2E-1,1,500,40,2026-01-06
+e2e-net,E2E-2,,300,25,2026-01-10
+e2e-net,E2E-3,2,999,80,2026-01-11

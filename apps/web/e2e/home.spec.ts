@@ -30,3 +30,18 @@ test("unknown pages return 404", async ({ page }) => {
   expect(res?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
 });
+
+test("security headers are set, including a CSP that keeps connections on our own origin", async ({
+  request,
+}) => {
+  const res = await request.get("/");
+  const h = res.headers();
+  expect(h["content-security-policy"]).toContain("connect-src 'self'");
+  expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(h["content-security-policy"]).toContain("'wasm-unsafe-eval'");
+  expect(h["content-security-policy"]).not.toContain("'unsafe-eval'");
+  expect(h["x-frame-options"]).toBe("DENY");
+  expect(h["x-content-type-options"]).toBe("nosniff");
+  expect(h["permissions-policy"]).toContain("camera=(self)");
+  expect(h["x-powered-by"]).toBeUndefined();
+});

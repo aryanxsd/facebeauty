@@ -11,6 +11,43 @@ import { createDb } from "../client";
 import { isLocalDatabaseUrl } from "../env";
 import { parseOfferCsv } from "../catalog/manual-csv";
 import { upsertOfferInputs } from "../catalog/repository";
+import { parseConversionsCsv, upsertConversions } from "../conversions";
+import { events } from "../schema";
+import type { EventName } from "@routinefit/core";
+
+/**
+ * Known stats dataset, dated 5–10 Jan 2026 so live test events (dated "now") never mix in.
+ * Expected numbers are asserted in apps/web/e2e/stats.spec.ts.
+ */
+const STATS_FIXTURE: {
+  src: string | null;
+  at: string;
+  counts: Partial<Record<EventName, number>>;
+}[] = [
+  {
+    src: "alpha",
+    at: "2026-01-07T12:00:00+05:30",
+    counts: {
+      start: 10,
+      routine_shown: 8,
+      lead_saved: 3,
+      product_click: 2,
+      photo_used: 5,
+      photo_skipped: 3,
+    },
+  },
+  {
+    src: "beta",
+    at: "2026-01-07T12:00:00+05:30",
+    counts: { start: 4, routine_shown: 4, lead_saved: 1, product_click: 1, photo_skipped: 4 },
+  },
+  // Last minutes of the range: counted.
+  { src: "beta", at: "2026-01-10T23:30:00+05:30", counts: { product_click: 1 } },
+  { src: null, at: "2026-01-08T09:00:00+05:30", counts: { start: 2, routine_shown: 2 } },
+  // Just outside the range on both sides: not counted.
+  { src: "alpha", at: "2026-01-04T23:30:00+05:30", counts: { start: 50 } },
+  { src: "alpha", at: "2026-01-11T00:30:00+05:30", counts: { start: 50, product_click: 50 } },
+];
 
 const root = (p: string) => fileURLToPath(new URL(`../../../../${p}`, import.meta.url));
 
@@ -45,6 +82,22 @@ async function main() {
       i.offer.checkedBy === "e2e-stale" ? i : { ...i, offer: { ...i.offer, checkedAt: now } },
     );
     const summary = await upsertOfferInputs(db, inputs);
+
+    const rows = STATS_FIXTURE.flatMap(({ src, at, counts }) =>
+      Object.entries(counts).flatMap(([name, n]) =>
+        Array.from({ length: n ?? 0 }, (_, i) => ({
+          name: name as EventName,
+          src,
+          ts: new Date(at),
+          sessionId: `e2e-fixture-session-${src ?? "none"}-${name}-${i}`,
+        })),
+      ),
+    );
+    await db.insert(events).values(rows);
+    await upsertConversions(
+      db,
+      parseConversionsCsv(await readFile(root("data/fixtures/e2e-conversions.csv"), "utf8")),
+    );
     console.log(`e2e database ready: ${summary.offers} offers`);
   } finally {
     await close();
