@@ -18,7 +18,17 @@ export default defineConfig({
   },
   projects: [
     // Mobile first: the main project is a low-end Android-sized viewport.
-    { name: "mobile", use: { ...devices["Pixel 5"] } },
+    {
+      name: "mobile",
+      use: {
+        ...devices["Pixel 5"],
+        // A synthetic test-pattern camera (no real camera or person). Tests that need the camera
+        // to fail override getUserMedia themselves.
+        launchOptions: {
+          args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+        },
+      },
+    },
   ],
   webServer: {
     // Requires `pnpm build` first. Runs against the throwaway e2e database, never the dev one.

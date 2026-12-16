@@ -17,14 +17,21 @@ export interface Answers {
   budget: string;
 }
 
-/** Walks the whole questionnaire like a user would. */
-export async function completeQuestionnaire(page: Page, a: Answers, path = "/get-my-routine") {
+/** Age gate → lands on the photo step. */
+export async function passAgeGate(page: Page, path = "/get-my-routine") {
   await page.goto(path);
-  const next = page.getByRole("button", { name: "Continue" });
-
   await page.getByLabel("I am 18 or older").check();
-  await next.click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { name: "Use a photo? (optional)" })).toBeVisible();
+}
 
+export async function skipPhoto(page: Page) {
+  await page.getByRole("button", { name: "Skip photo" }).click();
+}
+
+/** From the skin type step to the results page. */
+export async function answerQuestions(page: Page, a: Answers) {
+  const next = page.getByRole("button", { name: "Continue" });
   await page.getByRole("radio", { name: a.skinType }).check();
   await next.click();
 
@@ -41,4 +48,11 @@ export async function completeQuestionnaire(page: Page, a: Answers, path = "/get
   await page.getByRole("radio", { name: a.budget, exact: true }).check();
   await page.getByRole("button", { name: "Show my routine" }).click();
   await page.waitForURL(/\/routine\/[0-9a-f-]{36}$/);
+}
+
+/** Walks the whole questionnaire like a user would, skipping the photo. */
+export async function completeQuestionnaire(page: Page, a: Answers, path = "/get-my-routine") {
+  await passAgeGate(page, path);
+  await skipPhoto(page);
+  await answerQuestions(page, a);
 }

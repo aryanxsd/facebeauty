@@ -65,6 +65,7 @@ test.describe("questionnaire → routine (mobile)", () => {
     const next = page.getByRole("button", { name: "Continue" });
     await page.getByLabel("I am 18 or older").check();
     await next.click();
+    await page.getByRole("button", { name: "Skip photo" }).click();
     await page.getByRole("radio", { name: /^Oily/ }).check();
     await next.click();
     await next.click(); // no concerns
